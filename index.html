@@ -166,6 +166,78 @@ a.link{color:var(--brand);font-weight:600}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<style>
+/* 3D layer: clay-style depth. Light = frosted white slabs on a soft brand-tinted ground; dark = navy glass with ribbon glows. */
+:root{
+  --ground:radial-gradient(60% 50% at 100% 0%,rgba(46,196,166,.18),transparent 60%),radial-gradient(50% 45% at 0% 30%,rgba(52,193,239,.16),transparent 60%),radial-gradient(55% 50% at 40% 100%,rgba(252,165,26,.14),transparent 60%),#eef1f9;
+  --slab:linear-gradient(180deg,#ffffff,#f6f8fd);
+  --sh:0 1px 0 rgba(255,255,255,.9) inset,0 -2px 0 rgba(4,15,69,.04) inset,0 2px 4px rgba(4,15,69,.06),0 12px 28px -6px rgba(4,15,69,.14),0 28px 50px -24px rgba(4,15,69,.22);
+  --sh-hover:0 1px 0 rgba(255,255,255,.9) inset,0 4px 8px rgba(4,15,69,.08),0 22px 40px -8px rgba(4,15,69,.22),0 40px 70px -30px rgba(14,138,147,.35);
+  --track:inset 0 2px 4px rgba(4,15,69,.15),inset 0 -1px 0 rgba(255,255,255,.8);
+  --line:#e3e7f3;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ground:radial-gradient(60% 50% at 100% 0%,rgba(46,196,166,.20),transparent 60%),radial-gradient(50% 45% at 0% 30%,rgba(52,193,239,.16),transparent 60%),radial-gradient(55% 50% at 40% 100%,rgba(235,107,18,.16),transparent 60%),#020826;
+  --slab:linear-gradient(180deg,#0e1d5e,#081548);
+  --sh:0 1px 0 rgba(255,255,255,.08) inset,0 -2px 0 rgba(0,0,0,.25) inset,0 10px 30px -8px rgba(0,0,0,.6),0 0 0 1px rgba(52,193,239,.08);
+  --sh-hover:0 1px 0 rgba(255,255,255,.1) inset,0 18px 40px -10px rgba(0,0,0,.7),0 0 30px -6px rgba(52,193,239,.35);
+  --track:inset 0 2px 5px rgba(0,0,0,.5),inset 0 -1px 0 rgba(255,255,255,.05);
+  --line:#1b2b70}}
+:root[data-theme="dark"]{
+  --ground:radial-gradient(60% 50% at 100% 0%,rgba(46,196,166,.20),transparent 60%),radial-gradient(50% 45% at 0% 30%,rgba(52,193,239,.16),transparent 60%),radial-gradient(55% 50% at 40% 100%,rgba(235,107,18,.16),transparent 60%),#020826;
+  --slab:linear-gradient(180deg,#0e1d5e,#081548);
+  --sh:0 1px 0 rgba(255,255,255,.08) inset,0 -2px 0 rgba(0,0,0,.25) inset,0 10px 30px -8px rgba(0,0,0,.6),0 0 0 1px rgba(52,193,239,.08);
+  --sh-hover:0 1px 0 rgba(255,255,255,.1) inset,0 18px 40px -10px rgba(0,0,0,.7),0 0 30px -6px rgba(52,193,239,.35);
+  --track:inset 0 2px 5px rgba(0,0,0,.5),inset 0 -1px 0 rgba(255,255,255,.05);
+  --line:#1b2b70}
+body{background:var(--ground);background-attachment:fixed}
+.card,.tile,.tbl-wrap{background:var(--slab);border:1px solid var(--line);box-shadow:var(--sh);border-radius:20px}
+.tile{transform-style:preserve-3d;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.tile:hover,button.card.task:hover{transform:perspective(800px) translateY(-6px) rotateX(4deg);box-shadow:var(--sh-hover);border-color:var(--line)}
+button.card.task{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.code{background:linear-gradient(135deg,var(--navy),#1f4fb8);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none}
+:root[data-theme="dark"] .code{background-image:linear-gradient(135deg,var(--teal),var(--sky))}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .code{background-image:linear-gradient(135deg,var(--teal),var(--sky))}}
+/* hero: deep 3D slab with floating orbs */
+.hero{border-radius:24px;box-shadow:0 1px 0 rgba(255,255,255,.15) inset,0 30px 60px -20px rgba(4,15,69,.55),0 12px 24px -12px rgba(4,15,69,.4);isolation:isolate}
+.hero::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:
+ radial-gradient(circle closest-side at 38% 35%,#a8f5e4,var(--teal) 45%,#0b6e72 88%,transparent 100%) 8% 120%/96px 96px no-repeat,
+ radial-gradient(circle closest-side at 38% 35%,#d4f3ff,var(--sky) 45%,#1d5fae 88%,transparent 100%) 34% -40%/74px 74px no-repeat,
+ radial-gradient(circle closest-side at 38% 35%,#fff0c9,var(--amber) 45%,#c24f08 88%,transparent 100%) 3% 12%/44px 44px no-repeat;
+ filter:drop-shadow(0 10px 14px rgba(0,0,0,.35));opacity:.9}
+.stat{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:14px 16px;box-shadow:0 1px 0 rgba(255,255,255,.15) inset,0 10px 20px -10px rgba(0,0,0,.5);backdrop-filter:blur(6px)}
+.stat .n{text-shadow:0 2px 0 rgba(0,0,0,.25),0 8px 18px rgba(0,0,0,.35)}
+/* tube progress */
+.bar{background:var(--surface-2);box-shadow:var(--track);height:10px}
+.bar i{background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 55%),linear-gradient(270deg,var(--teal),var(--sky));box-shadow:0 2px 6px rgba(52,193,239,.45)}
+/* raised controls */
+.btn,.chip{box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 2px 0 var(--line),0 6px 12px -6px rgba(4,15,69,.25);transition:transform .12s,box-shadow .12s}
+.btn:active,.chip:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 0 0 var(--line)}
+.btn.primary{background:linear-gradient(180deg,#1a2d86,var(--navy));box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 3px 0 #01061f,0 10px 18px -8px rgba(4,15,69,.6)}
+.chip.on{box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 3px 0 #0b7f86,0 10px 18px -8px rgba(46,196,166,.6)}
+.pill{box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 1px 2px rgba(4,15,69,.12)}
+.cell{box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 3px 0 var(--line),0 6px 10px -6px rgba(4,15,69,.2)}
+.cell.done{box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 3px 0 color-mix(in srgb,var(--ok) 40%,transparent),0 6px 10px -6px rgba(20,128,106,.35)}
+.cell.late{box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 3px 0 color-mix(in srgb,var(--bad) 40%,transparent)}
+.avatar{box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 4px 10px -2px rgba(14,138,147,.5)}
+.who{background:var(--slab);box-shadow:var(--sh);border-color:var(--line)}
+.step{background:var(--slab);box-shadow:var(--sh);border:1px solid var(--line)}
+.step .k{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:9px;background:linear-gradient(135deg,var(--amber),var(--orange));color:#fff;font-size:13px;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 3px 0 #a84a08;margin-bottom:6px}
+/* rail */
+.rail{background:linear-gradient(180deg,#071663,var(--navy) 55%);box-shadow:-10px 0 30px -10px rgba(4,15,69,.5)}
+.nav a.on{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 8px 16px -8px rgba(0,0,0,.6),inset -3px 0 0 var(--teal)}
+.mark-img,.wordmark,.mbrand img{mix-blend-mode:lighten;box-shadow:none}
+/* theme toggle */
+.tb-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.theme-btn{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--slab);box-shadow:var(--sh);cursor:pointer;display:grid;place-items:center;color:var(--ink);transition:transform .15s}
+.theme-btn:active{transform:translateY(2px) scale(.97)}
+.theme-btn svg{width:22px;height:22px}
+.theme-btn .sun{color:var(--amber)} .theme-btn .moon{color:var(--sky)}
+.drawer{background:var(--ground)}
+@media (max-width:760px){.rail{box-shadow:0 -10px 30px -10px rgba(0,0,0,.5)}.tile:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){.tile:hover,button.card.task:hover{transform:none}}
+</style>
+
 </head>
 <body>
 
@@ -241,7 +313,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 
 function nav(){const cur=route();document.getElementById("nav").innerHTML=VIEWS.filter(v=>v[0]!=="approvals"||isAdmin()).map(([k,l])=>`<a href="#${k}" class="${cur===k?"on":""}">${ICON[k]}<span>${l}</span>${k==="approvals"&&APPROVALS.length?`<span class="count">${APPROVALS.length}</span>`:""}${k==="tasks"&&!isAdmin()?`<span class="count">${myTasks().length}</span>`:""}</a>`).join("")}
 function route(){const h=location.hash.slice(1);return VIEWS.some(v=>v[0]===h)&&(h!=="approvals"||isAdmin())?h:"home"}
-function topbar(t,sub){return`<div class="topbar"><div><h2>${t}</h2>${sub?`<p>${sub}</p>`:""}</div><label class="who"><span class="avatar">${USERS.find(u=>u.id===user).short}</span><span class="sr" style="font-size:12px;color:var(--muted)">داخل كـ</span><select id="who" aria-label="تغيير المستخدم">${USERS.map(u=>`<option value="${u.id}" ${u.id===user?"selected":""}>${u.name}</option>`).join("")}</select></label></div>`}
+function topbar(t,sub){return`<div class="topbar"><div><h2>${t}</h2>${sub?`<p>${sub}</p>`:""}</div><div class="tb-right"><button class="theme-btn" id="themeBtn" aria-label="تبديل الوضع الفاتح والغامق" title="فاتح / غامق">${isDark()?'<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>':'<svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>'}</button><label class="who"><span class="avatar">${USERS.find(u=>u.id===user).short}</span><span class="sr" style="font-size:12px;color:var(--muted)">داخل كـ</span><select id="who" aria-label="تغيير المستخدم">${USERS.map(u=>`<option value="${u.id}" ${u.id===user?"selected":""}>${u.name}</option>`).join("")}</select></label></div></div>`}
 const DEMO=`<div class="demo"><span>ℹ︎</span><div><b>نموذج للعرض.</b> أرقام الفروع والمناطق وبيانات الفروع وتواريخ التراخيص حقيقية (من منصة التراخيص + تجديدات نوفمبر). أسماء الصيادلة ومواعيد العمل والتاسكات وقادة المهام <b>بيانات تجريبية</b> لحد ما نربط الشيتات الحقيقية.</div></div>`;
 
 function taskProg(t,region){const sc=t.scope.filter(c=>region==="الكل"||byCode(c).region===region);const d=sc.filter(c=>t.done.includes(c));return{sc,d,pct:sc.length?Math.round(d.length/sc.length*100):0}}
@@ -331,6 +403,9 @@ document.getElementById("view").addEventListener("click",e=>{
  const rj=e.target.closest("[data-reject]");if(rj){APPROVALS=APPROVALS.filter(x=>x.id!=rj.dataset.reject);toast("اترفض التحديث");render()}
 });
 addEventListener("hashchange",()=>{q="";render();scrollTo(0,0)});
+function isDark(){const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches}
+try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}
+document.addEventListener("click",e=>{if(e.target.closest("#themeBtn")){const n=isDark()?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("theme",n)}catch(e){}render()}});
 render();
 </script>
 
