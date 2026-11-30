@@ -335,6 +335,15 @@ button.cell{cursor:pointer;font:inherit}
 @keyframes sp{to{transform:rotate(360deg)}}
 .loading{display:grid;place-items:center;min-height:60vh;color:var(--muted);gap:10px}
 td .btns{flex-wrap:nowrap}
+.qrow{display:grid;grid-template-columns:1fr 150px auto auto;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.qrow .qo{grid-column:1/-1}
+.qrow input,.qrow select{font-size:13px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--surface);color:var(--ink);width:100%}
+.qrow label{display:flex;gap:5px;align-items:center;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+@media (max-width:560px){.qrow{grid-template-columns:1fr 1fr}}
+.qlist{display:flex;flex-direction:column;gap:8px}
+.ans{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:6px 14px;font-size:13px;margin-top:8px}
+.ans dt{color:var(--muted)} .ans dd{margin:0;font-weight:500;word-break:break-word}
+.yn{display:flex;gap:8px}.yn label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:30px;padding:6px 14px;font-weight:600;color:var(--ink);cursor:pointer}
 </style>
 </head>
 <body>
@@ -382,6 +391,11 @@ const LN={moh_exp:"MOH License",balady_exp:"Balady License",dm_exp:"Civil Defens
 function licRows(b){return Object.keys(LN).map(k=>{const x=b[k];let cl,st;if(x){const d=daysTo(x);st=fmt(x);cl=d<0?(k==="waste_exp"?"mute":"bad"):d<=60?"warn":"ok";if(k==="security_exp"){st+=" · Auto-renewal";cl="ok"}}else{cl=k==="waste_exp"?"mute":"warn";st=k==="waste_exp"?"Not currently required":"Not on file"}return[LN[k],cl,st]}).concat([["Coding Certificate",b.coding==="Yes"?"ok":"warn",b.coding==="Yes"?"On file":"Not on file"]])}
 function licState(b){const r=licRows(b);return r.some(x=>x[1]==="bad")?["bad","Expired"]:r.some(x=>x[1]==="warn")?["warn","Needs attention"]:["ok","Compliant"]}
 function itemsOf(t){return t.items||[]}
+const QS=t=>{try{return t.questions?JSON.parse(t.questions):[]}catch(e){return[]}};
+const ANS=i=>{try{return i.answers?JSON.parse(i.answers):null}catch(e){return null}};
+const QT={text:"Short answer",long:"Paragraph",number:"Number",date:"Date",choice:"Choice list",yesno:"Yes / No",file:"Photo or file"};
+const ansTxt=(q,v)=>!v?"—":q.type==="file"?`<a class="link" href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.name||"File")}</a>`:q.type==="date"?fmt(v):esc(v);
+const missingProfile=p=>p&&["moh_no","moh_exp","scfhs_no","scfhs_exp"].some(k=>!p[k]);
 function prog(t){const it=itemsOf(t),n=it.length||1,acc=it.filter(i=>i.status==="accepted").length,sub=it.filter(i=>i.status==="submitted").length;return{n:it.length,acc,sub,pct:Math.round(acc/n*100),pend:it.filter(i=>i.status==="pending"||i.status==="returned").length}}
 const canManage=t=>isAdmin()||(isLeader()&&t.leader===S.D.me.username);
 const ST={pending:["wait","Pending"],submitted:["sub","Awaiting review"],accepted:["done","Accepted"],returned:["late","Returned"]};
@@ -404,6 +418,7 @@ function render(){
   const pendReq=isAdmin()?S.D.requests.filter(r=>r.status==="pending").length:0;
   const myPend=isPh()?S.D.tasks.filter(t=>t.status==="open"&&itemsOf(t).some(i=>i.status==="pending"||i.status==="returned")).length:0;
   const reviewN=!isPh()?S.D.tasks.filter(t=>t.status==="open"&&canManage(t)).reduce((n,t)=>n+itemsOf(t).filter(i=>i.status==="submitted").length,0):0;
+  if(isPh()&&!S.askedProfile){S.askedProfile=true;const me=P(S.D.me.pharm_id);if(missingProfile(me)&&!S.D.requests.some(r=>r.status==="pending"))setTimeout(profileForm,300)}
   root.innerHTML=`<div class="app${collapsed?" collapsed":""}"><aside class="rail"><div class="mark"><img src="${LOGO}" alt="" class="mark-img"><div><h1>Task Leaders</h1><small>Jazan &amp; Najran</small></div></div>
   <nav class="nav">${views().map(([k,l])=>{const c=k==="approvals"?pendReq:k==="tasks"?(isPh()?myPend:reviewN):0;return`<a href="#${k}" class="${cur===k?"on":""}">${ICON[k]}<span>${l}</span>${c?`<span class="count">${c}</span>`:""}</a>`}).join("")}</nav>
   <img src="${WORD}" alt="United Pharmacy" class="wordmark"></aside>
@@ -470,7 +485,7 @@ function vHomePh(){
   if(!me)return topbar("Overview")+`<div class="card empty">Your account is not linked to a pharmacist record yet. Please contact the admin.</div>`;
   const b=B(me.current),mine=D.tasks.filter(t=>t.status==="open");
   return topbar(`Welcome, ${esc(me.name.split(" ")[0])}`,`Branch ${me.current}${me.cover?` · covering until ${fmt(me.cover.end)} (home branch ${me.home_branch})`:""}`)+
-  `<div class="ana"><div class="card c6"><h3>My licenses <button class="btn sm" data-act="req">Request an update</button></h3>
+  `<div class="ana"><div class="card c6"><h3>My licenses <span class="btns">${missingProfile(me)?`<button class="btn sm primary" data-act="profile">Complete my data</button>`:""}<button class="btn sm" data-act="req">Request an update</button></span></h3>
    <dl class="kv"><dt>Name (Arabic)</dt><dd class="ar">${esc(me.name_ar)||"—"}</dd><dt>SAP number</dt><dd>${esc(me.sap)||"—"}</dd><dt>MOH license</dt><dd>${esc(me.moh_no)||"—"}</dd><dt>MOH expiry</dt><dd>${EXP(me.moh_exp)}</dd><dt>SCFHS registration</dt><dd>${esc(me.scfhs_no)||"—"}</dd><dt>SCFHS expiry</dt><dd>${EXP(me.scfhs_exp)}</dd></dl>
    ${D.requests.filter(r=>r.status==="pending").length?`<p class="s" style="font-size:12px;color:var(--muted);margin:12px 0 0">${D.requests.filter(r=>r.status==="pending").length} update request(s) waiting for admin approval.</p>`:""}</div>
    <div class="card c6"><h3>Branch ${b.code} licenses <button class="btn sm" data-act="branch" data-code="${b.code}">Branch files</button></h3><div class="rows">${licRows(b).map(x=>`<div class="row"><div class="grow t" style="font-size:14px">${x[0]}</div><span class="pill p-${x[1]}">${x[2]}</span></div>`).join("")}</div></div>
@@ -548,7 +563,7 @@ function openPh(id,mode){
 /* ---------- tasks ---------- */
 function taskListPh(list){
   if(!list.length)return`<div class="empty">No tasks for your branch right now.</div>`;
-  return`<div class="rows">${list.map(t=>itemsOf(t).map(i=>`<div class="row"><div class="grow"><div class="t">${esc(t.title)} <span class="s">· Branch ${i.branch}</span></div><div class="s">${t.due?`Due ${fmt(t.due)} · `:""}${esc(t.details).slice(0,140)}${i.status==="returned"&&i.note?`<br><b style="color:var(--bad)">Returned: ${esc(i.note)}</b>`:""}</div>${t.form_url?`<a class="link" style="font-size:13px" href="${esc(t.form_url)}" target="_blank" rel="noopener">Open form</a>`:""}</div><span class="pill p-${PILL[i.status]}">${ST[i.status][1]}</span>${(i.status==="pending"||i.status==="returned")&&t.status==="open"?`<button class="btn sm primary" data-act="done" data-id="${t.id}" data-b="${i.branch}">Mark done</button>`:""}</div>`).join("")).join("")}</div>`;
+  return`<div class="rows">${list.map(t=>itemsOf(t).map(i=>`<div class="row"><div class="grow"><div class="t">${esc(t.title)} <span class="s">· Branch ${i.branch}</span></div><div class="s">${t.due?`Due ${fmt(t.due)} · `:""}${esc(t.details).slice(0,140)}${i.status==="returned"&&i.note?`<br><b style="color:var(--bad)">Returned: ${esc(i.note)}</b>`:""}</div>${t.form_url?`<a class="link" style="font-size:13px" href="${esc(t.form_url)}" target="_blank" rel="noopener">Open form</a>`:""}</div><span class="pill p-${PILL[i.status]}">${ST[i.status][1]}</span>${t.status==="open"&&i.status!=="accepted"?(QS(t).length?`<button class="btn sm ${i.status==="submitted"?"":"primary"}" data-act="fill" data-id="${t.id}" data-b="${i.branch}">${i.status==="submitted"?"Edit answers":"Fill form"}</button>`:(i.status==="pending"||i.status==="returned"?`<button class="btn sm primary" data-act="done" data-id="${t.id}" data-b="${i.branch}">Mark done</button>`:"")):""}</div>`).join("")).join("")}</div>`;
 }
 function vTasks(){
   const all=S.D.tasks.filter(t=>taskF==="all"||t.status===taskF).sort((a,b)=>b.id-a.id);
@@ -562,10 +577,15 @@ function openTask(id,mode){
   if(mode==="edit"||!id){
     const sel=new Set(itemsOf(t).map(i=>i.branch));
     drawer(`<form class="card" data-form="task" data-id="${id||""}"><h3>${id?"Edit task":"New task"}</h3><div style="display:flex;flex-direction:column;gap:12px">
+    ${!id&&S.D.templates.length?`<label class="fld">Start from a template<select id="tpl"><option value="">— Blank task —</option>${S.D.templates.map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join("")}</select></label>`:""}
     <label class="fld">Title<input name="title" required value="${esc(t.title)}"></label><label class="fld">Details<textarea name="details">${esc(t.details)}</textarea></label>
     <div class="frow"><label class="fld">Due date<input type="date" name="due" value="${esc(t.due)}"></label><label class="fld">Form response sheet link (optional)<input name="form_url" value="${esc(t.form_url)}" placeholder="https://docs.google.com/spreadsheets/…"></label></div>
+    <div class="fld">Form questions <span style="font-weight:400">optional · branches answer these when they complete the task</span></div>
+    <div class="qlist" id="qlist">${QS(t).map(qRow).join("")}</div>
+    <div class="btns"><button type="button" class="btn sm" data-act="qadd">+ Add question</button></div>
     <div class="fld">Branches <span class="btns">${["All","Jazan","Najran","None"].map(r=>`<button type="button" class="btn sm" data-act="pick" data-r="${r}">${r}</button>`).join("")}</span></div>
     <div class="picks">${S.D.branches.map(b=>`<label><input type="checkbox" name="b" value="${b.code}" data-region="${b.region}" ${sel.has(b.code)?"checked":""}>${b.code}</label>`).join("")}</div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600"><input type="checkbox" name="saveTemplate"> Also save as a template for next time</label>
     <div class="btns"><button class="btn primary">${id?"Save":"Create task"}</button><button type="button" class="btn ghost" ${id?`data-act="task" data-id="${id}"`:`data-act="close"`}>Cancel</button></div></div></form>`);return}
   const p=prog(t),own=canManage(t),it=itemsOf(t).slice().sort((a,b)=>a.branch-b.branch);
   drawer(`<div><span class="eyebrow">Task · ${esc(userName(t.leader))}</span><h2 style="font-family:var(--display);font-size:26px;margin:4px 0 0">${esc(t.title)}</h2></div>
@@ -573,13 +593,38 @@ function openTask(id,mode){
    <div class="prog" style="margin-top:12px"><div class="bar"><i style="width:${p.pct}%"></i></div><b>${p.acc}/${p.n} accepted</b></div>
    ${own?`<div class="btns" style="margin-top:14px">${t.status==="open"?`<button class="btn primary sm" data-act="remind" data-id="${t.id}" ${p.pend?"":"disabled"}>Remind ${p.pend} pending</button>${t.form_url?`<button class="btn sm" data-act="sync" data-id="${t.id}">Sync form responses</button>`:""}<button class="btn sm" data-act="taskEdit" data-id="${t.id}">Edit</button>`:""}<button class="btn sm ${t.status==="open"?"bad":""}" data-act="closeTask" data-id="${t.id}" data-reopen="${t.status==="closed"?1:""}">${t.status==="open"?"Close task":"Reopen"}</button></div>`:""}</div>
   <div class="card"><h3>Branches <span class="sub">${own?"Tap a branch to review":""}</span></h3><div class="cells">${it.map(i=>`<${own?"button":"div"} class="cell ${ST[i.status][0]}" ${own?`data-act="cell" data-id="${t.id}" data-b="${i.branch}"`:""} title="${ST[i.status][1]}">${i.branch}<small>${ST[i.status][1]}</small></${own?"button":"div"}>`).join("")}</div>
-  <div id="cellbox"></div><div class="legend" style="flex-direction:row;flex-wrap:wrap;gap:12px;margin-top:12px"><span><i style="background:var(--muted)"></i>Pending</span><span><i style="background:var(--sky)"></i>Awaiting review</span><span><i style="background:var(--ok)"></i>Accepted</span><span><i style="background:var(--bad)"></i>Returned</span></div></div>`);
+  <div id="cellbox"></div><div class="legend" style="flex-direction:row;flex-wrap:wrap;gap:12px;margin-top:12px"><span><i style="background:var(--muted)"></i>Pending</span><span><i style="background:var(--sky)"></i>Awaiting review</span><span><i style="background:var(--ok)"></i>Accepted</span><span><i style="background:var(--bad)"></i>Returned</span></div></div>`+responsesCard(t));
 }
+let qn=0;
+function qRow(q){q=q||{type:"text"};const id=q.id||("q"+Date.now().toString(36)+(qn++));return`<div class="qrow" data-qid="${esc(id)}"><input class="ql" placeholder="Question" value="${esc(q.label||"")}"><select class="qt">${Object.entries(QT).map(([k,l])=>`<option value="${k}" ${q.type===k?"selected":""}>${l}</option>`).join("")}</select><label><input type="checkbox" class="qr" ${q.required?"checked":""}> Required</label><button type="button" class="btn ghost sm" data-act="qdel" aria-label="Remove question">✕</button><input class="qo" placeholder="Options, separated by commas" value="${esc((q.options||[]).join(", "))}" style="display:${q.type==="choice"?"block":"none"}"></div>`}
+function readQs(){return[...document.querySelectorAll("#qlist .qrow")].map(r=>({id:r.dataset.qid,label:r.querySelector(".ql").value.trim(),type:r.querySelector(".qt").value,required:r.querySelector(".qr").checked,options:r.querySelector(".qo").value.split(",").map(x=>x.trim()).filter(Boolean)})).filter(q=>q.label)}
+function responsesCard(t){const qs=QS(t);if(!qs.length)return"";const it=itemsOf(t).filter(i=>ANS(i)).sort((a,b)=>a.branch-b.branch);
+  return`<div class="card"><h3>Responses <span class="btns"><span class="sub">${it.length}/${itemsOf(t).length} branches</span>${it.length?`<button class="btn sm" data-act="csv" data-id="${t.id}">Download Excel</button>`:""}</span></h3>${it.length?`<div class="tbl-wrap"><table><thead><tr><th>Branch</th>${qs.map(q=>`<th>${esc(q.label)}</th>`).join("")}<th>By</th><th>Status</th></tr></thead><tbody>${it.map(i=>{const a=ANS(i);return`<tr><td class="num"><b>${i.branch}</b></td>${qs.map(q=>`<td>${ansTxt(q,a[q.id])}</td>`).join("")}<td style="font-size:12px">${esc(a._by)}<br><span style="color:var(--muted)">${esc(a._at)}</span></td><td><span class="pill p-${PILL[i.status]}">${ST[i.status][1]}</span></td></tr>`}).join("")}</tbody></table></div>`:`<div class="empty">No responses yet.</div>`}</div>`}
+function fillForm(id,b){const t=S.D.tasks.find(x=>x.id===String(id)),i=itemsOf(t).find(x=>x.branch===String(b)),a=ANS(i)||{};
+  const fld=q=>{const v=a[q.id]??"",n=`name="${esc(q.id)}" ${q.required&&q.type!=="file"?"required":""}`,L=`<span>${esc(q.label)}${q.required?' <b style="color:var(--bad)">*</b>':""}</span>`;
+    if(q.type==="long")return`<label class="fld">${L}<textarea ${n}>${esc(v)}</textarea></label>`;
+    if(q.type==="choice")return`<label class="fld">${L}<select ${n}><option value="">Choose…</option>${q.options.map(o=>`<option ${v===o?"selected":""}>${esc(o)}</option>`).join("")}</select></label>`;
+    if(q.type==="yesno")return`<div class="fld">${L}<div class="yn">${["Yes","No"].map(o=>`<label><input type="radio" ${n} value="${o}" ${v===o?"checked":""}> ${o}</label>`).join("")}</div></div>`;
+    if(q.type==="file")return`<label class="fld">${L}${v&&v.url?`<span style="font-weight:400">Current: <a class="link" href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.name)}</a> · choose a new file to replace it</span>`:""}<input type="file" ${n} accept="image/*,application/pdf" data-req="${q.required&&!(v&&v.url)?1:""}"></label>`;
+    return`<label class="fld">${L}<input type="${q.type==="number"?"number":q.type==="date"?"date":"text"}" step="any" ${n} value="${esc(v)}"></label>`};
+  drawer(`<div><span class="eyebrow">Branch ${esc(b)}${t.due?" · due "+fmt(t.due):""}</span><h2 style="font-family:var(--display);font-size:26px;margin:4px 0 0">${esc(t.title)}</h2></div>${t.details?`<div class="card"><p style="margin:0;white-space:pre-wrap">${esc(t.details)}</p></div>`:""}${i.status==="returned"&&i.note?`<div class="demo"><b>Returned by the task leader:</b>&nbsp;${esc(i.note)}</div>`:""}
+  <form class="card" data-form="answer" data-id="${t.id}" data-b="${esc(b)}"><div style="display:flex;flex-direction:column;gap:14px">${QS(t).map(fld).join("")}<label class="fld">Note for the task leader (optional)<input name="_note" value="${esc(i.note&&i.status!=="returned"?i.note:"")}"></label><div class="btns"><button class="btn primary">Submit</button><button type="button" class="btn ghost" data-act="close">Cancel</button></div></div></form>`)}
+async function fileB64(f){
+  if(f.type.startsWith("image/")&&f.type!=="image/gif"){const img=await new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=u});const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);return{name:f.name.replace(/\.[^.]+$/,"")+".jpg",type:"image/jpeg",data:c.toDataURL("image/jpeg",.82).split(",")[1]}}
+  if(f.size>10*1024*1024)throw new Error("Files must be 10 MB or smaller");
+  const d=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});return{name:f.name,type:f.type,data:String(d).split(",")[1]}}
+function csv(t){const qs=QS(t),rows=[["Branch",...qs.map(q=>q.label),"Submitted by","Submitted at","Status","Note"]];itemsOf(t).slice().sort((a,b)=>a.branch-b.branch).forEach(i=>{const a=ANS(i)||{};rows.push([i.branch,...qs.map(q=>{const v=a[q.id];return v&&v.url?v.url:(v||"")}),a._by||"",a._at||"",ST[i.status][1],i.note||""])});
+  const txt="\ufeff"+rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\r\n"),u=URL.createObjectURL(new Blob([txt],{type:"text/csv;charset=utf-8"})),l=document.createElement("a");l.href=u;l.download=`Task ${t.id} - ${t.title.replace(/[\\/:*?"<>|]/g,"")}.csv`;document.body.appendChild(l);l.click();l.remove()}
+function profileForm(){const me=P(S.D.me.pharm_id);const f=(k,l,t="text")=>`<label class="fld">${l}<input name="${k}" type="${t}" value="${esc(me[k])}" ${k==="name_ar"?'dir="rtl"':""}></label>`;
+  drawer(`<form class="card" data-form="profile"><h3>Complete your data</h3><div style="display:flex;flex-direction:column;gap:12px"><p style="margin:0;font-size:14px">Please check and complete your license data. The admin reviews it before it shows on the platform.</p>
+  ${f("name_ar","Name (Arabic)")}${f("sap","SAP number")}<div class="frow">${f("moh_no","MOH license number")}${f("moh_exp","MOH license expiry","date")}</div><div class="frow">${f("scfhs_no","SCFHS registration number")}${f("scfhs_exp","SCFHS expiry","date")}</div>
+  <div class="btns"><button class="btn primary">Send for approval</button><button type="button" class="btn ghost" data-act="close">Later</button></div></div></form>`)}
 function cellBox(id,b){
   const t=S.D.tasks.find(x=>x.id===String(id)),i=itemsOf(t).find(x=>x.branch===String(b)),who=here(b).map(p=>p.name).join(", ");
   document.getElementById("cellbox").innerHTML=`<form class="card" style="margin-top:12px" data-form="cell" data-id="${id}" data-b="${b}"><h3>Branch ${b} <span class="pill p-${PILL[i.status]}">${ST[i.status][1]}</span></h3>
   <p style="margin:0 0 8px;font-size:13px;color:var(--muted)">${who?esc(who):"No pharmacists assigned"}${i.at?` · last update ${esc(i.at)} by ${esc(i.by)}`:""}${i.note?`<br>Note: ${esc(i.note)}`:""}</p>
-  <label class="fld">Note to the branch (optional)<input name="note" placeholder="Required when returning"></label>
+  ${(()=>{const a=ANS(i);return a?`<dl class="ans">${QS(t).map(q=>`<dt>${esc(q.label)}</dt><dd>${ansTxt(q,a[q.id])}</dd>`).join("")}</dl>`:""})()}
+  <label class="fld" style="margin-top:10px">Note to the branch (optional)<input name="note" placeholder="Required when returning"></label>
   <div class="btns" style="margin-top:10px"><button class="btn ok sm" name="s" value="accepted">Accept</button><button class="btn bad sm" name="s" value="returned">Return</button>${i.status!=="pending"?`<button class="btn sm" name="s" value="pending">Reset to pending</button>`:""}</div></form>`;
 }
 
@@ -587,7 +632,7 @@ function cellBox(id,b){
 const FL={moh_no:"MOH license number",moh_exp:"MOH license expiry",scfhs_no:"SCFHS registration",scfhs_exp:"SCFHS expiry",name_ar:"Arabic name",sap:"SAP number"};
 function vApprovals(){
   const pend=S.D.requests.filter(r=>r.status==="pending"),done=S.D.requests.filter(r=>r.status!=="pending").sort((a,b)=>b.id-a.id).slice(0,20);
-  return topbar("Approvals",`${pend.length} waiting · updates requested by pharmacists`)+
+  return topbar("Approvals",`${pend.length} waiting · updates requested by pharmacists`,pend.length>1?`<button class="btn primary" data-act="approveAll">Approve all (${pend.length})</button>`:"")+
   `<div class="tiles" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">${pend.map(r=>`<div class="card"><h3>${esc((P(r.pharm_id)||{}).name||r.pharm_id)} <span class="sub">${esc(r.at)}</span></h3><div class="s" style="font-size:13px;color:var(--muted)">${FL[r.field]||esc(r.field)}${r.note?" · "+esc(r.note):""}</div><div class="diff"><div class="old"><small>Current</small>${esc(r.old_value)||"—"}</div><div class="new"><small>Requested</small>${esc(r.new_value)}</div></div><div class="btns" style="margin-top:12px"><button class="btn ok sm" data-act="decide" data-id="${r.id}" data-ok="1">Approve</button><button class="btn bad sm" data-act="decide" data-id="${r.id}">Reject</button></div></div>`).join("")||`<div class="card empty">Nothing waiting for approval.</div>`}</div>
   ${done.length?`<div class="card"><h3>Recent decisions</h3><div class="rows">${done.map(r=>`<div class="row"><div class="grow"><div class="t">${esc((P(r.pharm_id)||{}).name||r.pharm_id)} · ${FL[r.field]||esc(r.field)}</div><div class="s">${esc(r.old_value)||"—"} → ${esc(r.new_value)} · ${esc(r.decided_at)}</div></div><span class="pill p-${r.status==="approved"?"ok":"bad"}">${r.status}</span></div>`).join("")}</div></div>`:""}`;
 }
@@ -647,11 +692,21 @@ const A={
   req(){const me=P(S.D.me.pharm_id);drawer(`<form class="card" data-form="req"><h3>Request an update</h3><div style="display:flex;flex-direction:column;gap:12px"><label class="fld">Field<select name="field">${Object.entries(FL).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select></label><label class="fld">New value<input name="value" required placeholder="For dates use YYYY-MM-DD"></label><label class="fld">Note (optional)<input name="note"></label><p style="margin:0;font-size:12px;color:var(--muted)">The admin approves the change before it shows on the platform.</p><div class="btns"><button class="btn primary">Send request</button><button type="button" class="btn ghost" data-act="close">Cancel</button></div></div></form>`)},
   decide(d,b){act(b,()=>api("decideRequest",{id:d.id,approve:!!d.ok}),d.ok?"Approved and applied":"Rejected")},
   newUser(){openUser("")},
+  qadd(){document.getElementById("qlist").insertAdjacentHTML("beforeend",qRow());document.querySelector("#qlist .qrow:last-child .ql").focus()},
+  qdel(d,b){b.closest(".qrow").remove()},
+  fill(d){fillForm(d.id,d.b)},
+  csv(d){csv(S.D.tasks.find(x=>x.id===String(d.id)))},
+  profile(){profileForm()},
+  approveAll(d,b){const ids=S.D.requests.filter(r=>r.status==="pending").map(r=>r.id);if(!confirm(`Approve all ${ids.length} requests and apply them?`))return;act(b,()=>api("decideRequest",{ids,approve:true}),r=>`${r.decided} requests approved`)},
   editUser(d){openUser(d.u)},
   resetPw(d,b){if(!confirm(`Create a new temporary password for ${d.u}?`))return;act(b,()=>api("resetPassword",{username:d.u}),r=>`New temporary password for ${r.username}: ${r.temp}`)}
 };
 document.addEventListener("click",e=>{const a=e.target.closest("[data-act]");if(!a||!A[a.dataset.act])return;if(a.tagName==="A"&&a.dataset.act!=="menu")e.preventDefault();A[a.dataset.act](a.dataset,a)});
 document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;const pos=e.target.selectionStart;render();const el=document.getElementById("q");el.focus();el.setSelectionRange(pos,pos)}});
+document.addEventListener("change",e=>{
+  if(e.target.classList.contains("qt")){e.target.closest(".qrow").querySelector(".qo").style.display=e.target.value==="choice"?"block":"none"}
+  if(e.target.id==="tpl"){const x=S.D.templates.find(t=>t.id===e.target.value),f=e.target.form;if(!x)return;f.title.value=x.title;f.details.value=x.details;document.getElementById("qlist").innerHTML=QS(x).map(q=>qRow(Object.assign({},q,{id:""}))).join("")}
+});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer()});
 window.addEventListener("hashchange",()=>{q="";closeDrawer();render();scrollTo(0,0)});
 document.addEventListener("submit",async e=>{
@@ -664,8 +719,12 @@ document.addEventListener("submit",async e=>{
   if(k==="branch"){const fields={};["region","city","municipality","area","phone","manager","hours","moh_exp","balady_exp","dm_exp","pest_exp","security_exp","waste_exp","coding","notes"].forEach(x=>fields[x]=v[x]??"");await act(btn,()=>api("saveBranch",{code:f.dataset.code,fields}),"Branch saved");openBranch(f.dataset.code);return}
   if(k==="ph"){const fields={};["name","name_ar","sap","email","also","moh_no","moh_exp","scfhs_no","scfhs_exp","active","home_branch"].forEach(x=>{if(v[x]!==undefined)fields[x]=v[x]});const r=await act(btn,()=>api("savePharmacist",{id:f.dataset.id||null,fields}),"Pharmacist saved");if(r){openPh(r.id);mark("ph",r.id)}return}
   if(k==="move"){const r=await act(btn,()=>api("move",{pharm_id:f.dataset.id,kind:v.kind,to_branch:v.to_branch,start:v.start,end:v.end,note:v.note}),x=>x.kind==="cover"?`Cover saved: branch ${x.to_branch} until ${fmt(x.end)}`:`Transferred to branch ${x.to_branch}`);if(r)openPh(f.dataset.id);return}
-  if(k==="task"){const branches=[...f.querySelectorAll('.picks input:checked')].map(c=>c.value);const r=await act(btn,()=>api("saveTask",{task:{id:f.dataset.id||null,title:v.title,details:v.details,due:v.due,form_url:v.form_url,branches}}),"Task saved");if(r){openTask(r.id);mark("task",r.id)}return}
+  if(k==="task"){const branches=[...f.querySelectorAll('.picks input:checked')].map(c=>c.value);const r=await act(btn,()=>api("saveTask",{task:{id:f.dataset.id||null,title:v.title,details:v.details,due:v.due,form_url:v.form_url,branches,questions:readQs(),saveTemplate:!!v.saveTemplate}}),"Task saved");if(r){openTask(r.id);mark("task",r.id)}return}
   if(k==="cell"){const s=btn.value;if(s==="returned"&&!v.note){toast("Add a note so the branch knows what to fix",true);return}await act(btn,()=>api("setTaskBranch",{task_id:f.dataset.id,branch:f.dataset.b,status:s,note:v.note}),{accepted:"Accepted",returned:"Returned to the branch",pending:"Reset to pending"}[s]);openTask(f.dataset.id);return}
+  if(k==="answer"){btn.disabled=true;try{const t=S.D.tasks.find(x=>x.id===f.dataset.id),answers={},files={};
+      for(const q of QS(t)){const el=f.elements[q.id];if(q.type==="file"){const fl=el.files&&el.files[0];if(fl)files[q.id]=await fileB64(fl);else{if(el.dataset.req){throw new Error("Please add: "+q.label)}const old=(ANS(itemsOf(t).find(i=>i.branch===f.dataset.b))||{})[q.id];if(old)answers[q.id]=old}}else answers[q.id]=v[q.id]??""}
+      btn.textContent="Sending…";await api("setTaskBranch",{task_id:f.dataset.id,branch:f.dataset.b,status:"submitted",note:v._note,answers,files});closeDrawer();await load();toast("Submitted. The task leader will review it.")}catch(x){toast(x.message,true);btn.disabled=false;btn.textContent="Submit"}return}
+  if(k==="profile"){const fields={};["name_ar","sap","moh_no","moh_exp","scfhs_no","scfhs_exp"].forEach(x=>fields[x]=v[x]);const r=await act(btn,()=>api("submitProfile",{fields}),x=>x.requests?`Sent ${x.requests} update(s) for approval`:"No changes to send");if(r)closeDrawer();return}
   if(k==="req"){const r=await act(btn,()=>api("requestUpdate",{field:v.field,value:v.value,note:v.note}),"Request sent to the admin");if(r)closeDrawer();return}
   if(k==="user"){const r=await act(btn,()=>api("saveUser",{username:v.username,display_name:v.display_name,role:v.role,pharm_id:v.pharm_id,active:v.active===undefined?undefined:!!v.active}),x=>x.temp?`User created. Temporary password: ${x.temp}`:"User saved");if(r)closeDrawer();return}
 });
