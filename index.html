@@ -370,7 +370,7 @@ async function api(action,p={}){
   if(!j.ok){if(j.error==="AUTH"){signOut(true);throw new Error("Your session ended. Please sign in again.")}throw new Error(j.error)}
   return j.data;
 }
-async function load(){S.D=await api("data");render()}
+async function load(){S.D=await api("data");["templates","requests","users","moves","tasks","leaders"].forEach(k=>{if(!Array.isArray(S.D[k]))S.D[k]=[]});S.D.oldApi=!("templates" in S.D);render()}
 function signOut(silent){if(!silent&&S.token)api("logout").catch(()=>{});S.token=null;S.D=null;ls.set("tl_token",null);closeDrawer();render()}
 function toast(m,bad){const t=document.createElement("div");t.className="toast";t.textContent=m;if(bad)t.style.background="var(--bad)";document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
 async function act(btn,fn,okMsg){if(btn){btn.disabled=true}try{const r=await fn();await load();if(okMsg)toast(typeof okMsg==="function"?okMsg(r):okMsg);return r}catch(e){toast(e.message,true)}finally{if(btn)btn.disabled=false}}
@@ -577,7 +577,7 @@ function openTask(id,mode){
   if(mode==="edit"||!id){
     const sel=new Set(itemsOf(t).map(i=>i.branch));
     drawer(`<form class="card" data-form="task" data-id="${id||""}"><h3>${id?"Edit task":"New task"}</h3><div style="display:flex;flex-direction:column;gap:12px">
-    ${!id&&S.D.templates.length?`<label class="fld">Start from a template<select id="tpl"><option value="">— Blank task —</option>${S.D.templates.map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join("")}</select></label>`:""}
+    ${!id&&(S.D.templates||[]).length?`<label class="fld">Start from a template<select id="tpl"><option value="">— Blank task —</option>${(S.D.templates||[]).map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join("")}</select></label>`:""}
     <label class="fld">Title<input name="title" required value="${esc(t.title)}"></label><label class="fld">Details<textarea name="details">${esc(t.details)}</textarea></label>
     <div class="frow"><label class="fld">Due date<input type="date" name="due" value="${esc(t.due)}"></label><label class="fld">Form response sheet link (optional)<input name="form_url" value="${esc(t.form_url)}" placeholder="https://docs.google.com/spreadsheets/…"></label></div>
     <div class="fld">Form questions <span style="font-weight:400">optional · branches answer these when they complete the task</span></div>
@@ -705,7 +705,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-act]");if(
 document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;const pos=e.target.selectionStart;render();const el=document.getElementById("q");el.focus();el.setSelectionRange(pos,pos)}});
 document.addEventListener("change",e=>{
   if(e.target.classList.contains("qt")){e.target.closest(".qrow").querySelector(".qo").style.display=e.target.value==="choice"?"block":"none"}
-  if(e.target.id==="tpl"){const x=S.D.templates.find(t=>t.id===e.target.value),f=e.target.form;if(!x)return;f.title.value=x.title;f.details.value=x.details;document.getElementById("qlist").innerHTML=QS(x).map(q=>qRow(Object.assign({},q,{id:""}))).join("")}
+  if(e.target.id==="tpl"){const x=(S.D.templates||[]).find(t=>t.id===e.target.value),f=e.target.form;if(!x)return;f.title.value=x.title;f.details.value=x.details;document.getElementById("qlist").innerHTML=QS(x).map(q=>qRow(Object.assign({},q,{id:""}))).join("")}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer()});
 window.addEventListener("hashchange",()=>{q="";closeDrawer();render();scrollTo(0,0)});
