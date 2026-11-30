@@ -167,6 +167,46 @@ a.link{color:var(--brand);font-weight:600}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <style>
+/* analytics */
+.ana{display:grid;grid-template-columns:repeat(12,1fr);gap:20px}
+.ana>*{min-width:0}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c7{grid-column:span 7}.c8{grid-column:span 8}.c6{grid-column:span 6}.c12{grid-column:span 12}
+@media (max-width:1100px){.c4,.c5,.c7,.c8{grid-column:span 6}}
+@media (max-width:760px){.c4,.c5,.c6,.c7,.c8{grid-column:span 12}}
+.eyebrow{font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:600;text-transform:uppercase}
+.donut-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.donut{width:150px;height:150px;flex:none}
+.donut text{font-family:var(--display)}
+.legend{display:flex;flex-direction:column;gap:8px;font-size:13px}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.legend b{font-variant-numeric:tabular-nums;margin-inline-start:auto;padding-inline-start:12px}
+.pair{display:grid;grid-template-columns:minmax(0,1.2fr) 2fr;gap:6px 14px;align-items:center;font-size:13px}
+.pair .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.pair .bars{display:flex;flex-direction:column;gap:4px}
+.hb{display:flex;align-items:center;gap:8px}
+.hb .tr{flex:1;height:8px;border-radius:8px;background:var(--surface-2);overflow:hidden}
+.hb .tr i{display:block;height:100%;border-radius:8px}
+.hb b{width:38px;font-size:11px;font-variant-numeric:tabular-nums;color:var(--muted);text-align:start}
+.jz{background:linear-gradient(270deg,var(--teal),var(--sky))}.nj{background:linear-gradient(270deg,var(--amber),var(--orange))}
+.trend svg{width:100%;height:auto;display:block}
+.trend .ax{font-size:10px;fill:var(--muted);font-family:var(--body)}
+.trend .grid{stroke:var(--line);stroke-width:1}
+.stack{display:flex;height:14px;border-radius:10px;overflow:hidden;background:var(--surface-2)}
+.stack i{display:block;height:100%}
+.s-ok{background:var(--ok)}.s-warn{background:var(--amber)}.s-bad{background:var(--bad)}.s-miss{background:var(--sky)}
+.insights{display:flex;flex-direction:column;gap:10px}
+.ins{display:flex;gap:12px;align-items:flex-start;font-size:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ins:last-child{border-bottom:0}
+.ins .dot{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:none;font-size:14px;color:#fff}
+.lb{display:flex;flex-direction:column;gap:12px}
+.lb .r{display:grid;grid-template-columns:90px 1fr 44px;gap:10px;align-items:center;font-size:13px}
+.lb .r b{font-variant-numeric:tabular-nums;font-family:var(--display);font-weight:500}
+.late-list{display:flex;flex-wrap:wrap;gap:8px}
+.late-list span{display:inline-flex;align-items:baseline;gap:6px;border:1px solid var(--line);border-radius:30px;padding:4px 12px;font-size:13px;background:var(--glass)}
+.late-list span b{font-family:var(--display);color:var(--bad);font-weight:600}
+</style>
+<style>
 /* Modern luxe layer: glass slabs, 1px brand-gradient hairlines, quiet shadows, light display numerals. */
 :root{
   --ground:radial-gradient(70% 60% at 100% 0%,rgba(46,196,166,.10),transparent 60%),radial-gradient(60% 50% at 0% 40%,rgba(52,193,239,.08),transparent 60%),radial-gradient(60% 50% at 40% 110%,rgba(252,165,26,.07),transparent 60%),#f5f6fa;
@@ -329,6 +369,59 @@ const DEMO=`<div class="demo"><span>ℹ︎</span><div><b>نموذج للعرض.<
 function taskProg(t,region){const sc=t.scope.filter(c=>region==="الكل"||byCode(c).region===region);const d=sc.filter(c=>t.done.includes(c));return{sc,d,pct:sc.length?Math.round(d.length/sc.length*100):0}}
 function taskStatus(t){const p=taskProg(t,"الكل");if(p.d.length===p.sc.length)return["ok","مكتمل"];const dl=daysTo(t.due);if(dl<0)return["bad","متأخر "+(-dl)+" يوم"];if(dl<=2)return["warn","باقي "+dl+" يوم"];return["info","جاري"]}
 
+
+// ---------- Analytics ----------
+function donut(parts,total,center,sub){const R=60,C=2*Math.PI*R;let off=0;const arcs=parts.map(p=>{const len=total?p.v/total*C:0;const a=`<circle r="${R}" cx="75" cy="75" fill="none" stroke="${p.c}" stroke-width="16" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" stroke-linecap="butt" transform="rotate(-90 75 75)"/>`;off+=len;return a}).join("");
+ return`<svg class="donut" viewBox="0 0 150 150" role="img"><circle r="${R}" cx="75" cy="75" fill="none" stroke="var(--surface-2)" stroke-width="16"/>${arcs}<text x="75" y="76" text-anchor="middle" font-size="30" font-weight="600" fill="var(--ink)">${center}</text><text x="75" y="98" text-anchor="middle" font-size="11" fill="var(--muted)">${sub}</text></svg>`}
+function trendData(tasks){const days=14,arr=Array(days).fill(0);let k=7;tasks.forEach(t=>{t.done.forEach((c,i)=>{const r=rnd(c*31+t.id*7+i)();const d=Math.min(days-1,Math.floor(Math.pow(r,0.7)*days));arr[d]++})});return arr}
+function trend(arr){const W=520,H=170,P={l:30,r:12,t:14,b:26};const max=Math.max(4,...arr);const nice=Math.ceil(max/4)*4;const x=i=>P.l+(W-P.l-P.r)*i/(arr.length-1);const y=v=>P.t+(H-P.t-P.b)*(1-v/nice);
+ const pts=arr.map((v,i)=>[x(i),y(v)]);const line=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");const area=line+` L${x(arr.length-1)} ${y(0)} L${x(0)} ${y(0)} Z`;
+ const grid=[0,1,2,3,4].map(g=>{const v=nice*g/4;return`<line class="grid" x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${P.l-6}" y="${y(v)+3}" text-anchor="end">${v}</text>`}).join("");
+ const lbl=arr.map((v,i)=>{if(i%3&&i!==arr.length-1)return"";const d=new Date(TODAY);d.setDate(d.getDate()-(arr.length-1-i));return`<text class="ax" x="${x(i)}" y="${H-8}" text-anchor="middle">${d.getDate()}/${d.getMonth()+1}</text>`}).join("");
+ const last=pts[pts.length-1];
+ return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="منحنى التأكيدات اليومية" style="direction:ltr"><defs><linearGradient id="tg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#34c1ef" stop-opacity=".35"/><stop offset="1" stop-color="#34c1ef" stop-opacity="0"/></linearGradient><linearGradient id="tl" x1="0" x2="1"><stop offset="0" stop-color="#2ec4a6"/><stop offset="1" stop-color="#34c1ef"/></linearGradient></defs>${grid}<path d="${area}" fill="url(#tg)"/><path d="${line}" fill="none" stroke="url(#tl)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${last[0]}" cy="${last[1]}" r="5" fill="#34c1ef" stroke="var(--surface)" stroke-width="2"/><text x="${last[0]-10}" y="${last[1]-10}" text-anchor="end" font-size="13" font-weight="700" fill="var(--ink)">${arr[arr.length-1]}</text>${lbl}</svg>`}
+function analytics(){
+ const tasks=myTasks();
+ let tot=0,dn=0;tasks.forEach(t=>{tot+=t.scope.length;dn+=t.done.length});
+ const pct=tot?Math.round(dn/tot*100):0;
+ const late=tasks.filter(t=>taskStatus(t)[0]==="bad").length,comp=tasks.filter(t=>taskStatus(t)[1]==="مكتمل").length;
+ const reg=r=>{let a=0,b=0;tasks.forEach(t=>{const p=taskProg(t,r);a+=p.sc.length;b+=p.d.length});return a?Math.round(b/a*100):0};
+ const jz=reg("جازان"),nj=reg("نجران");
+ // license health
+ const lh={ok:0,warn:0,bad:0,miss:0};BR.forEach(b=>{const i=ISSUES[b.code]||[];if(i.some(x=>x[0]==="bad"))lh.bad++;else if(i.some(x=>x[0]==="warn"))lh.warn++;else if(i.some(x=>x[0]==="miss"))lh.miss++;else lh.ok++});
+ const lhR=r=>{const o={ok:0,warn:0,bad:0,miss:0};BR.filter(b=>b.region===r).forEach(b=>{const i=ISSUES[b.code]||[];if(i.some(x=>x[0]==="bad"))o.bad++;else if(i.some(x=>x[0]==="warn"))o.warn++;else if(i.some(x=>x[0]==="miss"))o.miss++;else o.ok++});return o};
+ const stack=(o,n)=>`<div class="stack">${["ok","warn","miss","bad"].map(k=>o[k]?`<i class="s-${k}" style="width:${o[k]/n*100}%" title="${o[k]}"></i>`:"").join("")}</div>`;
+ // pending per branch
+ const pend={};tasks.forEach(t=>t.scope.forEach(c=>{if(!t.done.includes(c))pend[c]=(pend[c]||0)+1}));
+ const worst=Object.entries(pend).sort((a,b)=>b[1]-a[1]).slice(0,6);
+ // leaders
+ const lead=LEADERS.map(l=>{const ts=TASKS.filter(t=>t.leader===l.id);let a=0,b=0;ts.forEach(t=>{a+=t.scope.length;b+=t.done.length});return{n:l.name,p:a?Math.round(b/a*100):0,k:ts.length}}).filter(x=>x.k).sort((a,b)=>b.p-a.p);
+ const soon=BR.filter(b=>{const L=(BRD[b.code]||{}).lic||{};return["balady","dm","moh"].some(k=>L[k]&&L[k].exp&&daysTo(new Date(L[k].exp))>=0&&daysTo(new Date(L[k].exp))<=45)}).map(b=>b.code);
+ const lateT=tasks.filter(t=>taskStatus(t)[0]==="bad").map(t=>t.title);
+ const tr=trendData(tasks);const wk=tr.slice(-7).reduce((a,b)=>a+b,0),pw=tr.slice(0,7).reduce((a,b)=>a+b,0);
+ const ins=[
+  ["var(--teal)","↗",`<b>${jz>=nj?"جازان":"نجران"}</b> متقدمة في إنجاز التاسكات: ${Math.max(jz,nj)}% مقابل ${Math.min(jz,nj)}%.`],
+  ["var(--sky)","∿",`التأكيدات الأسبوع ده <b>${wk}</b> مقابل <b>${pw}</b> الأسبوع اللي فات (${wk>=pw?"+":""}${pw?Math.round((wk-pw)/pw*100):0}%).`],
+  lateT.length?["var(--bad)","!",`تاسك متأخر عن موعده: <b>${lateT.join("، ")}</b>.`]:["var(--ok)","✓","مفيش تاسكات متأخرة."],
+  soon.length?["var(--amber)","⏳",`<b>${soon.length}</b> فروع رخصها (بلدي/دفاع مدني/صحة) بتنتهي خلال 45 يوم: ${soon.join("، ")}.`]:["var(--ok)","✓","مفيش رخص بتنتهي خلال 45 يوم."],
+  ["var(--orange)","★",`أكتر فرع عليه تاسكات مفتوحة: <b>${worst[0]?worst[0][0]:"—"}</b> (${worst[0]?worst[0][1]:0} تاسك).`]
+ ];
+ return`<section class="ana">
+  <div class="card c4"><div class="eyebrow">الإنجاز الكلي</div><h3 style="margin-top:4px">نسبة تأكيد الفروع على كل التاسكات</h3>
+   <div class="donut-wrap">${donut([{v:dn,c:"#2ec4a6"},{v:tot-dn,c:"transparent"}],tot,pct+"%",dn+" من "+tot)}
+   <div class="legend"><span><i style="background:var(--teal)"></i>تأكيدات تمت<b>${dn}</b></span><span><i style="background:var(--surface-2);border:1px solid var(--line)"></i>لسه<b>${tot-dn}</b></span><span><i style="background:var(--ok)"></i>تاسكات مكتملة<b>${comp}</b></span><span><i style="background:var(--bad)"></i>تاسكات متأخرة<b>${late}</b></span></div></div></div>
+  <div class="card c8 trend"><div class="eyebrow">آخر 14 يوم</div><h3 style="margin-top:4px">التأكيدات اليومية من الفورمات <span class="sub">النهارده ${tr[tr.length-1]} · تجريبي</span></h3>${trend(tr)}</div>
+  <div class="card c7"><div class="eyebrow">مقارنة المناطق</div><h3 style="margin-top:4px">إنجاز كل تاسك: جازان مقابل نجران <span class="sub" style="display:flex;gap:12px"><span><i class="jz" style="display:inline-block;width:10px;height:10px;border-radius:3px"></i> جازان ${jz}%</span><span><i class="nj" style="display:inline-block;width:10px;height:10px;border-radius:3px"></i> نجران ${nj}%</span></span></h3>
+   <div class="pair">${tasks.map(t=>{const a=taskProg(t,"جازان"),b=taskProg(t,"نجران");return`<div class="nm" title="${t.title}">${t.title}</div><div class="bars"><div class="hb"><div class="tr">${a.sc.length?`<i class="jz" style="width:${a.pct}%"></i>`:""}</div><b>${a.sc.length?a.pct+"%":"—"}</b></div><div class="hb"><div class="tr">${b.sc.length?`<i class="nj" style="width:${b.pct}%"></i>`:""}</div><b>${b.sc.length?b.pct+"%":"—"}</b></div></div>`}).join("")}</div></div>
+  <div class="card c5"><div class="eyebrow">قراءة سريعة</div><h3 style="margin-top:4px">تحليل النهارده</h3><div class="insights">${ins.map(i=>`<div class="ins"><span class="dot" style="background:${i[0]}">${i[1]}</span><div>${i[2]}</div></div>`).join("")}</div></div>
+  <div class="card c4"><div class="eyebrow">صحة التراخيص</div><h3 style="margin-top:4px">حالة الفروع</h3>
+   <div class="donut-wrap">${donut([{v:lh.ok,c:"var(--ok)"},{v:lh.warn,c:"var(--amber)"},{v:lh.miss,c:"var(--sky)"},{v:lh.bad,c:"var(--bad)"}],BR.length,Math.round(lh.ok/BR.length*100)+"%","سليمة")}
+   <div class="legend"><span><i class="s-ok"></i>سليم<b>${lh.ok}</b></span><span><i class="s-warn"></i>ينتهي قريب<b>${lh.warn}</b></span><span><i class="s-miss"></i>ناقص مستند<b>${lh.miss}</b></span><span><i class="s-bad"></i>منتهي<b>${lh.bad}</b></span></div></div>
+   <div style="display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;margin-top:14px;font-size:13px"><span>جازان</span>${stack(lhR("جازان"),BR.filter(b=>b.region==="جازان").length)}<span>نجران</span>${stack(lhR("نجران"),NAJRAN.length)}</div></div>
+  <div class="card c4"><div class="eyebrow">قادة المهام</div><h3 style="margin-top:4px">نسبة الإنجاز لكل قائد <span class="sub">تجريبي</span></h3><div class="lb">${lead.map((l,i)=>`<div class="r"><span>${l.n.replace("قائد المهام ","قائد ")}</span><div class="hb"><div class="tr"><i class="${i===0?"nj":"jz"}" style="width:${l.p}%"></i></div></div><b>${l.p}%</b></div>`).join("")}</div></div>
+  <div class="card c4"><div class="eyebrow">محتاجة متابعة</div><h3 style="margin-top:4px">أكتر فروع عليها تاسكات مفتوحة</h3><div class="late-list">${worst.map(([c,n])=>`<span data-branch="${c}" style="cursor:pointer">${c} <b>${n}</b></span>`).join("")}</div><div style="font-size:12px;color:var(--muted);margin-top:10px">الرقم = عدد التاسكات اللي الفرع لسه مأكدهاش. اضغط على الفرع لتفاصيله.</div></div>
+ </section>`}
+
 // ---------- Views ----------
 function vHome(){
  const tasks=myTasks();const st=BR.map(b=>licState(b.code)[0]);
@@ -341,6 +434,7 @@ function vHome(){
    <div class="stat"><span class="n">${open.length}</span><span class="l">تاسك مفتوح${isAdmin()?" عند 5 قادة":""}</span></div>
    <div class="stat"><span class="n">${st.filter(s=>s==="bad").length}<em> / ${st.filter(s=>s==="warn").length}</em></span><span class="l">ترخيص منتهي / يحتاج متابعة</span></div>
  </section>
+ ${analytics()}
  <div class="grid2">
   <div class="card"><h3>التاسكات الجارية <a class="link" href="#tasks" style="font-size:13px">عرض الكل</a></h3><div class="rows">${open.map(t=>{const p=taskProg(t,"الكل"),s=taskStatus(t);return`<button class="row" style="background:none;border-inline:0;border-top:0;cursor:pointer;text-align:start" data-task="${t.id}"><div class="grow"><div class="t">${t.title}</div><div class="s">${leaderName(t.leader)} · التسليم ${fmt(t.due)}</div></div><div style="width:120px"><div class="bar"><i style="width:${p.pct}%"></i></div><div class="s" style="text-align:center">${p.d.length}/${p.sc.length}</div></div><span class="pill p-${s[0]}">${s[1]}</span></button>`}).join("")||`<div class="empty">مفيش تاسكات مفتوحة</div>`}</div></div>
   <div class="card"><h3>تراخيص محتاجة متابعة <span class="sub">حتى 30 نوفمبر</span></h3><div class="rows">${attention.map(b=>{const s=licState(b.code);return`<button class="row" style="background:none;border-inline:0;border-top:0;cursor:pointer;text-align:start" data-branch="${b.code}"><span class="code">${b.code}</span><div class="grow"><div class="t" style="font-size:13px">${ISSUES[b.code].map(i=>i[1]).join(" · ")}</div><div class="s">${ISSUES[b.code].map(i=>i[2]).filter(Boolean).join(" · ")||b.region}</div></div><span class="pill p-${s[0]}">${s[1]}</span></button>`}).join("")}</div></div>
