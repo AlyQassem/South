@@ -382,7 +382,7 @@ const daysTo=d=>Math.round((new Date(String(d).slice(0,10))-new Date(S.D.today))
 const EXP=d=>{if(!d)return`<span style="color:var(--muted)">—</span>`;const n=daysTo(d);return`<span class="pill p-${n<0?"bad":n<=60?"warn":"ok"}">${fmt(d)}</span>`};
 
 /* ---------- data helpers ---------- */
-const role=()=>S.D.me.role, isAdmin=()=>role()==="admin", isLeader=()=>role()==="leader", isPh=()=>role()==="pharmacist";
+const role=()=>S.D.me.role, hasPh=()=>!!(S.D.me.pharm_id&&P(S.D.me.pharm_id)), myBr=()=>{const p=P(S.D.me.pharm_id);return p?[p.current,...String(p.also||"").split(",").map(x=>x.trim()).filter(Boolean)]:[]}, isAdmin=()=>role()==="admin", isLeader=()=>role()==="leader", isPh=()=>role()==="pharmacist";
 const B=c=>S.D.branches.find(b=>b.code===String(c))||{code:String(c),region:"",city:""};
 const P=id=>S.D.pharmacists.find(p=>p.id===String(id));
 const here=c=>S.D.pharmacists.filter(p=>p.current===String(c)&&p.active!=="FALSE");
@@ -418,7 +418,7 @@ function render(){
   const pendReq=isAdmin()?S.D.requests.filter(r=>r.status==="pending").length:0;
   const myPend=isPh()?S.D.tasks.filter(t=>t.status==="open"&&itemsOf(t).some(i=>i.status==="pending"||i.status==="returned")).length:0;
   const reviewN=!isPh()?S.D.tasks.filter(t=>t.status==="open"&&canManage(t)).reduce((n,t)=>n+itemsOf(t).filter(i=>i.status==="submitted").length,0):0;
-  if(isPh()&&!S.askedProfile){S.askedProfile=true;const me=P(S.D.me.pharm_id);if(missingProfile(me)&&!S.D.requests.some(r=>r.status==="pending"))setTimeout(profileForm,300)}
+  if(hasPh()&&!S.askedProfile){S.askedProfile=true;const me=P(S.D.me.pharm_id);if(missingProfile(me)&&!S.D.requests.some(r=>r.status==="pending"))setTimeout(profileForm,300)}
   root.innerHTML=`<div class="app${collapsed?" collapsed":""}"><aside class="rail"><div class="mark"><img src="${LOGO}" alt="" class="mark-img"><div><h1>Task Leaders</h1><small>Jazan &amp; Najran</small></div></div>
   <nav class="nav">${views().map(([k,l])=>{const c=k==="approvals"?pendReq:k==="tasks"?(isPh()?myPend:reviewN):0;return`<a href="#${k}" class="${cur===k?"on":""}">${ICON[k]}<span>${l}</span>${c?`<span class="count">${c}</span>`:""}</a>`}).join("")}</nav>
   <img src="${WORD}" alt="United Pharmacy" class="wordmark"></aside>
@@ -454,6 +454,7 @@ function pwView(first){
 function donut(parts,center,sub){const tot=parts.reduce((a,p)=>a+p[1],0)||1;let a=0;const R=54,C=2*Math.PI*R;return`<svg class="donut" viewBox="0 0 140 140" style="direction:ltr"><circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--surface-2)" stroke-width="14"/>${parts.map(p=>{const l=p[1]/tot*C,s=`<circle cx="70" cy="70" r="${R}" fill="none" stroke="${p[2]}" stroke-width="14" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-a}" transform="rotate(-90 70 70)"/>`;a+=l;return s}).join("")}<text x="70" y="68" text-anchor="middle" font-size="26" fill="var(--ink)" font-weight="300">${center}</text><text x="70" y="88" text-anchor="middle" font-size="11" fill="var(--muted)">${sub}</text></svg>`}
 function legend(parts){return`<div class="legend">${parts.map(p=>`<span><i style="background:${p[2]}"></i>${p[0]}<b>${p[1]}</b></span>`).join("")}</div>`}
 function phLic(p){const st=d=>!d?"miss":daysTo(d)<0?"bad":daysTo(d)<=60?"warn":"ok";return[st(p.moh_exp),st(p.scfhs_exp)]}
+function myWork(){if(isPh()||!hasPh())return"";const me=P(S.D.me.pharm_id);return`<div class="ana"><div class="card c5"><h3>My licenses <span class="btns">${missingProfile(me)?`<button class="btn sm primary" data-act="profile">Complete my data</button>`:""}<button class="btn sm" data-act="req">Request an update</button></span></h3><dl class="kv"><dt>Branch</dt><dd>${me.current}${me.cover?` <span class="tag">Cover until ${fmt(me.cover.end)}</span>`:""}</dd><dt>MOH license</dt><dd>${esc(me.moh_no)||"—"}${me.moh_exp?" "+EXP(me.moh_exp):""}</dd><dt>SCFHS</dt><dd>${esc(me.scfhs_no)||"—"}${me.scfhs_exp?" "+EXP(me.scfhs_exp):""}</dd></dl></div><div class="card c7"><h3>My branch tasks <span class="sub">Branch ${me.current}</span></h3>${taskListPh(S.D.tasks.filter(t=>t.status==="open"))}</div></div>`}
 function vHome(){
   if(isPh())return vHomePh();
   const D=S.D,open=D.tasks.filter(t=>t.status==="open"),items=open.flatMap(itemsOf);
@@ -464,7 +465,7 @@ function vHome(){
   const covers=act.filter(p=>p.cover);
   const reg=r=>{const it=open.flatMap(t=>itemsOf(t).filter(i=>B(i.branch).region===r));return it.length?Math.round(it.filter(i=>i.status==="accepted").length/it.length*100):0};
   const alerts=D.branches.flatMap(b=>licRows(b).filter(x=>x[1]==="bad"||(x[1]==="warn"&&x[2]!=="Not on file")).map(x=>({b,x}))).slice(0,8);
-  return topbar("Overview",`${fmt(D.today)} · ${D.branches.length} branches · ${act.length} pharmacists`)+
+  return topbar("Overview",`${fmt(D.today)} · ${D.branches.length} branches · ${act.length} pharmacists`)+myWork()+
   `<section class="hero card" style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--navy);color:#fff;position:relative;overflow:hidden">
    <div class="stat"><span class="n">${D.branches.length}</span><span class="l">Branches</span></div>
    <div class="stat"><span class="n">${act.length}</span><span class="l">Pharmacists</span></div>
@@ -562,13 +563,16 @@ function openPh(id,mode){
 
 /* ---------- tasks ---------- */
 function taskListPh(list){
+  const mb=myBr();list=list.map(t=>Object.assign({},t,{items:itemsOf(t).filter(i=>isPh()||mb.includes(i.branch))})).filter(t=>t.items.length);
   if(!list.length)return`<div class="empty">No tasks for your branch right now.</div>`;
   return`<div class="rows">${list.map(t=>itemsOf(t).map(i=>`<div class="row"><div class="grow"><div class="t">${esc(t.title)} <span class="s">· Branch ${i.branch}</span></div><div class="s">${t.due?`Due ${fmt(t.due)} · `:""}${esc(t.details).slice(0,140)}${i.status==="returned"&&i.note?`<br><b style="color:var(--bad)">Returned: ${esc(i.note)}</b>`:""}</div>${t.form_url?`<a class="link" style="font-size:13px" href="${esc(t.form_url)}" target="_blank" rel="noopener">Open form</a>`:""}</div><span class="pill p-${PILL[i.status]}">${ST[i.status][1]}</span>${t.status==="open"&&i.status!=="accepted"?(QS(t).length?`<button class="btn sm ${i.status==="submitted"?"":"primary"}" data-act="fill" data-id="${t.id}" data-b="${i.branch}">${i.status==="submitted"?"Edit answers":"Fill form"}</button>`:(i.status==="pending"||i.status==="returned"?`<button class="btn sm primary" data-act="done" data-id="${t.id}" data-b="${i.branch}">Mark done</button>`:"")):""}</div>`).join("")).join("")}</div>`;
 }
 function vTasks(){
+  if(taskF==="mine"&&(isPh()||!hasPh()))taskF="open";
   const all=S.D.tasks.filter(t=>taskF==="all"||t.status===taskF).sort((a,b)=>b.id-a.id);
-  const tabs=`<div class="filters">${[["open","Open"],["closed","Closed"],["all","All"]].map(([k,l])=>`<button class="chip ${taskF===k?"on":""}" data-act="taskF" data-f="${k}">${l}</button>`).join("")}</div>`;
+  const tabs=`<div class="filters">${[["open","Open"],["closed","Closed"],["all","All"]].concat(!isPh()&&hasPh()?[["mine","My branch"]]:[]).map(([k,l])=>`<button class="chip ${taskF===k?"on":""}" data-act="taskF" data-f="${k}">${l}</button>`).join("")}</div>`;
   if(isPh())return topbar("Tasks","Tasks assigned to your branch")+tabs+`<div class="card">${taskListPh(all)}</div>`;
+  if(taskF==="mine")return topbar("Tasks","Tasks for your own branch",`<button class="btn primary" data-act="newTask">New task</button>`)+tabs+`<div class="card">${taskListPh(S.D.tasks.filter(t=>t.status==="open"))}</div>`;
   return topbar("Tasks",isAdmin()?"All tasks across task leaders":"Create tasks, follow up and review branch responses",`<button class="btn primary" data-act="newTask">New task</button>`)+tabs+
   `<div class="tiles" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${all.map(t=>{const p=prog(t),late=t.due&&daysTo(t.due)<0&&t.status==="open";return`<button class="card task" data-act="task" data-id="${t.id}"><div class="head"><span class="ttl">${esc(t.title)}</span><span class="pill p-${t.status==="closed"?"mute":late?"bad":"info"}">${t.status==="closed"?"Closed":late?"Overdue":"Open"}</span></div><div class="info"><span>${esc(userName(t.leader))}</span>${t.due?`<span>Due ${fmt(t.due)}</span>`:""}<span>${p.n} branches</span>${p.sub?`<span style="color:var(--info);font-weight:600">${p.sub} to review</span>`:""}</div><div class="prog"><div class="bar"><i style="width:${p.pct}%"></i></div><b>${p.acc}/${p.n}</b></div></button>`}).join("")||`<div class="empty">No tasks here yet.</div>`}</div>`;
 }
@@ -662,7 +666,7 @@ function vUsers(){
   const n=r=>S.D.users.filter(u=>u.role===r&&u.active!=="FALSE").length;
   return topbar("Users",`${n("admin")} admin · ${n("leader")} task leaders · ${n("pharmacist")} pharmacists`,`<button class="btn primary" data-act="newUser">Add user</button>`)+filters(false,"Search users…")+
   `<div class="demo">Temporary passwords show here until the user signs in and sets their own. Share each one privately.</div>
-  <div class="tbl-wrap"><table><thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Temporary password</th><th>Last sign-in</th><th>Status</th><th></th></tr></thead><tbody>${list.map(u=>`<tr><td><b>${esc(u.username)}</b></td><td>${esc(u.display_name)}${u.pharm_id&&P(u.pharm_id)?`<div style="font-size:12px;color:var(--muted)">Branch ${P(u.pharm_id).current}</div>`:""}</td><td>${{admin:"Admin",leader:"Task leader",pharmacist:"Pharmacist"}[u.role]||esc(u.role)}</td><td>${u.temp_password?`<span class="mono">${esc(u.temp_password)}</span>`:`<span style="color:var(--muted);font-size:12px">Set by user</span>`}</td><td style="font-size:12px">${esc(u.last_login)||"—"}</td><td><span class="pill p-${u.active==="FALSE"?"mute":"ok"}">${u.active==="FALSE"?"Disabled":"Active"}</span></td><td><div class="btns"><button class="btn sm" data-act="editUser" data-u="${esc(u.username)}">Edit</button><button class="btn sm" data-act="resetPw" data-u="${esc(u.username)}">Reset password</button></div></td></tr>`).join("")}</tbody></table></div>`;
+  <div class="tbl-wrap"><table><thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Temporary password</th><th>Last sign-in</th><th>Status</th><th></th></tr></thead><tbody>${list.map(u=>`<tr><td><b>${esc(u.username)}</b></td><td>${esc(u.display_name)}${u.pharm_id&&P(u.pharm_id)?`<div style="font-size:12px;color:var(--muted)">Branch ${P(u.pharm_id).current}</div>`:""}</td><td>${u.role==="leader"&&u.pharm_id?"Pharmacist + task leader":{admin:"Admin",leader:"Task leader",pharmacist:"Pharmacist"}[u.role]||esc(u.role)}</td><td>${u.temp_password?`<span class="mono">${esc(u.temp_password)}</span>`:`<span style="color:var(--muted);font-size:12px">Set by user</span>`}</td><td style="font-size:12px">${esc(u.last_login)||"—"}</td><td><span class="pill p-${u.active==="FALSE"?"mute":"ok"}">${u.active==="FALSE"?"Disabled":"Active"}</span></td><td><div class="btns">${u.pharm_id&&u.role!=="admin"&&S.D.api>=3?`<button class="btn sm ${u.role==="leader"?"bad":"ok"}" data-act="toggleLeader" data-u="${esc(u.username)}">${u.role==="leader"?"Remove leader":"Make task leader"}</button>`:""}<button class="btn sm" data-act="editUser" data-u="${esc(u.username)}">Edit</button><button class="btn sm" data-act="resetPw" data-u="${esc(u.username)}">Reset password</button></div></td></tr>`).join("")}</tbody></table></div>`;
 }
 function openUser(name){
   const u=name?S.D.users.find(x=>x.username===name):{username:"",display_name:"",role:"leader",pharm_id:"",active:"TRUE"};
@@ -670,7 +674,7 @@ function openUser(name){
   <label class="fld">Username<input name="username" value="${esc(u.username)}" ${name?"readonly":""} required autocapitalize="none" spellcheck="false" placeholder="e.g. leader.jazan"></label>
   <label class="fld">Display name<input name="display_name" value="${esc(u.display_name)}" required></label>
   <label class="fld">Role<select name="role">${[["leader","Task leader"],["pharmacist","Pharmacist"],["admin","Admin"]].map(([k,l])=>`<option value="${k}" ${u.role===k?"selected":""}>${l}</option>`).join("")}</select></label>
-  <label class="fld">Linked pharmacist (pharmacists only)<select name="pharm_id"><option value="">—</option>${S.D.pharmacists.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${p.id}" ${u.pharm_id===p.id?"selected":""}>${esc(p.name)} · ${p.current}</option>`).join("")}</select></label>
+  <label class="fld">Linked pharmacist record (required for pharmacists, optional for task leaders)<select name="pharm_id"><option value="">—</option>${S.D.pharmacists.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${p.id}" ${u.pharm_id===p.id?"selected":""}>${esc(p.name)} · ${p.current}</option>`).join("")}</select></label>
   ${name?`<label class="fld">Status<select name="active"><option value="1" ${u.active!=="FALSE"?"selected":""}>Active</option><option value="" ${u.active==="FALSE"?"selected":""}>Disabled</option></select></label>`:""}
   <div class="btns"><button class="btn primary">Save</button><button type="button" class="btn ghost" data-act="close">Cancel</button></div></div></form>`);
 }
@@ -711,6 +715,7 @@ const A={
   req(){const me=P(S.D.me.pharm_id);drawer(`<form class="card" data-form="req"><h3>Request an update</h3><div style="display:flex;flex-direction:column;gap:12px"><label class="fld">Field<select name="field">${Object.entries(FL).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select></label><label class="fld">New value<input name="value" required placeholder="For dates use YYYY-MM-DD"></label><label class="fld">Note (optional)<input name="note"></label><p style="margin:0;font-size:12px;color:var(--muted)">The admin approves the change before it shows on the platform.</p><div class="btns"><button class="btn primary">Send request</button><button type="button" class="btn ghost" data-act="close">Cancel</button></div></div></form>`)},
   decide(d,b){act(b,()=>api("decideRequest",{id:d.id,approve:!!d.ok}),d.ok?"Approved and applied":"Rejected")},
   newUser(){openUser("")},
+  toggleLeader(d,b){const u=S.D.users.find(x=>x.username===d.u),to=u.role==="leader"?"pharmacist":"leader";if(!confirm(to==="leader"?`Give ${u.display_name} task leader permissions?`:`Remove task leader permissions from ${u.display_name}?`))return;act(b,()=>api("saveUser",{username:u.username,display_name:u.display_name,role:to,pharm_id:u.pharm_id}),to==="leader"?"Now a task leader":"Back to pharmacist")},
   qadd(){document.getElementById("qlist").insertAdjacentHTML("beforeend",qRow());document.querySelector("#qlist .qrow:last-child .ql").focus()},
   qdel(d,b){b.closest(".qrow").remove()},
   fill(d){fillForm(d.id,d.b)},
