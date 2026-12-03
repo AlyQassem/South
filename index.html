@@ -375,7 +375,9 @@ async function api(action,p={}){
   if(!j.ok){if(j.error==="AUTH"){signOut(true);throw new Error("Your session ended. Please sign in again.")}throw new Error(j.error)}
   return j.data;
 }
-async function load(){S.D=await api("data");S.D.hasTraining="trainees" in S.D;["templates","requests","users","moves","tasks","leaders","trainees","traineeLog","tests","attempts"].forEach(k=>{if(!Array.isArray(S.D[k]))S.D[k]=[]});S.D.oldApi=!("templates" in S.D);render()}
+const REGIONS=["Jazan"]; // Najran separated from the area on 2026-12-03; its data stays in the sheet, hidden here
+function scope(D){const keep=new Set(D.branches.filter(b=>REGIONS.includes(b.region)).map(b=>b.code));D.branches=D.branches.filter(b=>keep.has(b.code));D.pharmacists=(D.pharmacists||[]).filter(p=>keep.has(String(p.current))||p.id===D.me.pharm_id);(D.tasks||[]).forEach(t=>{if(t.items)t.items=t.items.filter(i=>keep.has(String(i.branch)))});D.tasks=(D.tasks||[]).filter(t=>!t.items||t.items.length)}
+async function load(){S.D=await api("data");scope(S.D);S.D.hasTraining="trainees" in S.D;["templates","requests","users","moves","tasks","leaders","trainees","traineeLog","tests","attempts"].forEach(k=>{if(!Array.isArray(S.D[k]))S.D[k]=[]});S.D.oldApi=!("templates" in S.D);render()}
 function signOut(silent){if(!silent&&S.token)api("logout").catch(()=>{});S.token=null;S.D=null;ls.set("tl_token",null);closeDrawer();render()}
 function toast(m,bad){const t=document.createElement("div");t.className="toast";t.textContent=m;if(bad)t.style.background="var(--bad)";document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
 async function act(btn,fn,okMsg){if(btn){btn.disabled=true}try{const r=await fn();await load();if(okMsg)toast(typeof okMsg==="function"?okMsg(r):okMsg);return r}catch(e){toast(e.message,true)}finally{if(btn)btn.disabled=false}}
@@ -425,10 +427,10 @@ function render(){
   const myPend=isPh()?S.D.tasks.filter(t=>t.status==="open"&&itemsOf(t).some(i=>i.status==="pending"||i.status==="returned")).length:0;
   const reviewN=!isPh()?S.D.tasks.filter(t=>t.status==="open"&&canManage(t)).reduce((n,t)=>n+itemsOf(t).filter(i=>i.status==="submitted").length,0):0;
   if(hasPh()&&!S.askedProfile){S.askedProfile=true;const me=P(S.D.me.pharm_id);if(missingProfile(me)&&!S.D.requests.some(r=>r.status==="pending"))setTimeout(profileForm,300)}
-  root.innerHTML=`<div class="app${collapsed?" collapsed":""}"><aside class="rail"><div class="mark"><img src="${LOGO}" alt="" class="mark-img"><div><h1>Task Leaders</h1><small>Jazan &amp; Najran</small></div></div>
+  root.innerHTML=`<div class="app${collapsed?" collapsed":""}"><aside class="rail"><div class="mark"><img src="${LOGO}" alt="" class="mark-img"><div><h1>Task Leaders</h1><small>Jazan</small></div></div>
   <nav class="nav">${views().map(([k,l])=>{const c=k==="approvals"?pendReq:k==="tasks"?(isPh()?myPend:reviewN):k==="training"?trainingCount():0;return`<a href="#${k}" class="${cur===k?"on":""}">${ICON[k]}<span>${l}</span>${c?`<span class="count">${c}</span>`:""}</a>`}).join("")}</nav>
   <img src="${WORD}" alt="United Pharmacy" class="wordmark"></aside>
-  <main><div class="mbrand"><img src="${LOGO}" alt=""><div><b>Task Leaders</b><small>Jazan &amp; Najran</small></div></div><div class="wrap">${V[cur]()}</div></main></div>`;
+  <main><div class="mbrand"><img src="${LOGO}" alt=""><div><b>Task Leaders</b><small>Jazan</small></div></div><div class="wrap">${V[cur]()}</div></main></div>`;
 }
 function topbar(t,sub,extra=""){
   const c=ls.get("menu")==="closed";
@@ -440,7 +442,7 @@ function topbar(t,sub,extra=""){
 /* ---------- login & password ---------- */
 function loginView(){
   const off=!API||API.startsWith("__");
-  return`<div class="login"><form class="card" data-form="login"><div class="brandrow"><img src="${LOGO}" alt=""><div><b>Task Leaders</b><small>United Pharmacy · Jazan &amp; Najran</small></div></div>
+  return`<div class="login"><form class="card" data-form="login"><div class="brandrow"><img src="${LOGO}" alt=""><div><b>Task Leaders</b><small>United Pharmacy · Jazan</small></div></div>
   ${off?`<div class="demo">The platform is being connected. Sign-in opens once setup is finished.</div>`:""}
   <label class="fld">Username<input name="username" autocomplete="username" required autocapitalize="none" spellcheck="false"></label>
   <label class="fld">Password<input name="password" type="password" autocomplete="current-password" required></label>
@@ -482,7 +484,7 @@ function vHome(){
    <div class="card c4"><h3>Branch licenses <span class="sub">${D.branches.length} branches</span></h3><div class="donut-wrap">${donut([["Compliant",D.branches.length-bad-warn,"var(--ok)"],["Needs attention",warn,"var(--amber)"],["Expired",bad,"var(--bad)"]],D.branches.length-bad-warn,"compliant")}${legend([["Compliant",D.branches.length-bad-warn,"var(--ok)"],["Needs attention",warn,"var(--amber)"],["Expired",bad,"var(--bad)"]])}</div></div>
    <div class="card c4"><h3>Pharmacist licenses <span class="sub">MOH + SCFHS</span></h3><div class="donut-wrap">${donut([["Valid",pl.ok,"var(--ok)"],["Within 60 days",pl.warn,"var(--amber)"],["Expired",pl.bad,"var(--bad)"],["Not entered",pl.miss,"var(--surface-2)"]],pl.ok,"valid")}${legend([["Valid",pl.ok,"var(--ok)"],["Within 60 days",pl.warn,"var(--amber)"],["Expired",pl.bad,"var(--bad)"],["Not entered",pl.miss,"var(--muted)"]])}</div></div>
    <div class="card c7"><h3>Open tasks <a class="link" href="#tasks" style="font-size:13px">All tasks</a></h3><div class="rows">${open.length?open.slice(0,7).map(t=>{const p=prog(t);return`<button class="row" style="background:none;border:0;border-bottom:1px solid var(--line);text-align:start;cursor:pointer;width:100%" data-act="task" data-id="${t.id}"><div class="grow"><div class="t">${esc(t.title)}</div><div class="s">${esc(userName(t.leader))}${t.due?` · due ${fmt(t.due)}`:""} · ${p.acc}/${p.n} accepted${p.sub?` · ${p.sub} to review`:""}</div></div><div class="bar" style="width:120px"><i style="width:${p.pct}%"></i></div></button>`}).join(""):`<div class="empty">No open tasks yet.</div>`}</div></div>
-   <div class="card c5"><h3>Completion by region</h3><div class="lb">${["Jazan","Najran"].map(r=>`<div class="r"><span>${r}</span><div class="hb"><div class="tr"><i class="${r==="Jazan"?"jz":"nj"}" style="width:${reg(r)}%"></i></div></div><b>${reg(r)}%</b></div>`).join("")}</div>
+   <div class="card c5"><h3>${REGIONS.length>1?"Completion by region":"Overall completion"}</h3><div class="lb">${REGIONS.map(r=>`<div class="r"><span>${r}</span><div class="hb"><div class="tr"><i class="${r==="Jazan"?"jz":"nj"}" style="width:${reg(r)}%"></i></div></div><b>${reg(r)}%</b></div>`).join("")}</div>
      <h3 style="margin-top:18px">Temporary covers <span class="sub">${covers.length} active</span></h3><div class="rows">${covers.length?covers.map(p=>`<div class="row"><div class="grow"><div class="t">${esc(p.name)}</div><div class="s">${p.home_branch} → ${p.cover.to_branch} until ${fmt(p.cover.end)}</div></div></div>`).join(""):`<div class="s" style="color:var(--muted);font-size:13px">No active covers.</div>`}</div></div>
    ${trainingCard()}
    <div class="card c12"><h3>License alerts <span class="sub">expired or due within 60 days</span></h3><div class="late-list">${alerts.length?alerts.map(a=>`<span data-act="branch" data-code="${a.b.code}" style="cursor:pointer"><b>${a.b.code}</b>${a.x[0]} · ${a.x[2]}</span>`).join(""):`<span>All branch licenses are valid.</span>`}</div></div>
@@ -506,7 +508,7 @@ function vBranches(){
   return topbar(isPh()?"My Branch":"Branches",`${S.D.branches.length} branches`)+(isPh()?"":filters(true,"Search by number or city…"))+
   `<div class="tiles">${list.map(b=>{const s=licState(b),n=here(b.code).length;return`<button class="tile" data-act="branch" data-code="${b.code}"><div class="top"><span class="code">${b.code}</span><span class="region">${esc(b.region)}</span></div><div class="meta"><span>${esc(b.city)}</span><span>${n} pharmacist${n===1?"":"s"} now</span></div><span class="pill p-${s[0]}">${s[1]}</span></button>`}).join("")||`<div class="empty">No branches match.</div>`}</div>`;
 }
-function filters(region,ph){return`<div class="filters">${region?["All","Jazan","Najran"].map(r=>`<button class="chip ${regionF===r?"on":""}" data-act="region" data-r="${r}">${r}</button>`).join(""):""}<input id="q" class="search" placeholder="${ph}" value="${esc(q)}"></div>`}
+function filters(region,ph){return`<div class="filters">${region&&REGIONS.length>1?["All",...REGIONS].map(r=>`<button class="chip ${regionF===r?"on":""}" data-act="region" data-r="${r}">${r}</button>`).join(""):""}<input id="q" class="search" placeholder="${ph}" value="${esc(q)}"></div>`}
 function openBranch(code,edit){
   const b=B(code),s=licState(b),ppl=here(code);
   drawer(`<div><span class="eyebrow">${esc(b.region)} · ${esc(b.city)}</span><h2 style="font-family:var(--display);font-size:30px;margin:4px 0 0">Branch ${b.code}</h2><span class="pill p-${s[0]}" style="margin-top:6px">${s[1]}</span></div>
@@ -595,7 +597,7 @@ function openTask(id,mode){
     <div class="fld">Form questions <span style="font-weight:400">optional · branches answer these when they complete the task</span></div>
     <div class="qlist" id="qlist">${QS(t).map(qRow).join("")}</div>
     <div class="btns"><button type="button" class="btn sm" data-act="qadd">+ Add question</button></div>
-    <div class="fld">Branches <span class="btns">${["All","Jazan","Najran","None"].map(r=>`<button type="button" class="btn sm" data-act="pick" data-r="${r}">${r}</button>`).join("")}</span></div>
+    <div class="fld">Branches <span class="btns">${["All",...(REGIONS.length>1?REGIONS:[]),"None"].map(r=>`<button type="button" class="btn sm" data-act="pick" data-r="${r}">${r}</button>`).join("")}</span></div>
     <div class="picks">${S.D.branches.map(b=>`<label><input type="checkbox" name="b" value="${b.code}" data-region="${b.region}" ${sel.has(b.code)?"checked":""}>${b.code}</label>`).join("")}</div>
     <label style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600"><input type="checkbox" name="saveTemplate"> Also save as a template for next time</label>
     <div class="btns"><button class="btn primary">${id?"Save":"Create task"}</button><button type="button" class="btn ghost" ${id?`data-act="task" data-id="${id}"`:`data-act="close"`}>Cancel</button></div></div></form>`);return}
@@ -640,7 +642,7 @@ function pdf(t){const qs=QS(t),p=prog(t),its=itemsOf(t).slice().sort((a,b)=>a.br
   .meta{display:flex;flex-wrap:wrap;gap:6px 24px;margin:12px 2px;font-size:11px}.meta b{color:#5d6488;font-weight:600;margin-right:4px}
   table{width:100%;border-collapse:collapse}th,td{border:1px solid #dde1ef;padding:6px 8px;text-align:left;vertical-align:top;unicode-bidi:plaintext}th{background:#eceff8;font-size:10px;color:#5d6488;-webkit-print-color-adjust:exact;print-color-adjust:exact}tr{page-break-inside:avoid}
   .st{font-weight:600}.ok{color:#14806a}.bad{color:#c0262d}.info{color:#1f6fb2}.mute{color:#5d6488}a{color:#0e8a93}.ft{margin-top:10px;color:#5d6488;font-size:10px}</style></head><body>
-  <div class="hd"><img src="${LOGO}" alt=""><div><h1>${esc(t.title)}</h1><small>United Pharmacy · Jazan &amp; Najran · Task Leaders</small></div></div>
+  <div class="hd"><img src="${LOGO}" alt=""><div><h1>${esc(t.title)}</h1><small>United Pharmacy · Jazan · Task Leaders</small></div></div>
   <div class="meta"><span><b>Owner</b>${esc(userName(t.leader))}</span>${t.due?`<span><b>Due</b>${fmt(t.due)}</span>`:""}<span><b>Branches</b>${p.n}</span><span><b>Accepted</b>${p.acc}</span><span><b>Awaiting review</b>${p.sub}</span><span><b>Pending</b>${p.pend}</span><span><b>Exported</b>${new Date().toLocaleString("en-GB")}</span></div>
   ${t.details?`<p style="margin:0 2px 10px;white-space:pre-wrap">${esc(t.details)}</p>`:""}
   <table><thead><tr><th>Branch</th>${qs.map(q=>`<th>${esc(q.label)}</th>`).join("")}<th>Submitted by</th><th>Status</th></tr></thead><tbody>${its.map(i=>{const a=ANS(i)||{};return`<tr><td><b>${i.branch}</b><br><span class="mute">${esc(B(i.branch).region)}</span></td>${qs.map(q=>`<td>${cell(q,a[q.id])}</td>`).join("")}<td>${esc(a._by||"")}<br><span class="mute">${esc(a._at||"")}</span></td><td class="st ${PILL[i.status]}">${ST[i.status][1]}${i.note?`<br><span class="mute" style="font-weight:400">${esc(i.note)}</span>`:""}</td></tr>`}).join("")}</tbody></table>
@@ -831,7 +833,7 @@ function openAttempt(id){
 let EX=null;
 function examCode(){const m=location.hash.match(/^#exam=?([A-Za-z0-9]*)/);return m?m[1].toUpperCase():null}
 function examView(){
-  const head=`<div class="brandrow"><img src="${LOGO}" alt=""><div><b>Placement test</b><small>United Pharmacy · Jazan &amp; Najran</small></div></div>`;
+  const head=`<div class="brandrow"><img src="${LOGO}" alt=""><div><b>Placement test</b><small>United Pharmacy · Jazan</small></div></div>`;
   if(EX&&EX.done)return`<div class="login"><div class="card">${head}<h3 style="margin:0">Thank you, ${esc(EX.trainee.split(" ")[0])}</h3><p style="margin:0;font-size:14px">Your answers were submitted. Your trainer will share the result with you.</p></div></div>`;
   if(!EX||!EX.questions)return`<div class="login"><form class="card" data-form="examStart">${head}<p style="margin:0;font-size:14px">Enter the test code your trainer sent you. The timer starts when you press Start.</p><label class="fld">Test code<input name="code" value="${esc(examCode()||"")}" required autocapitalize="characters" spellcheck="false" style="letter-spacing:.2em;font-weight:700;text-transform:uppercase"></label><div class="err" id="xerr"></div><button class="btn primary">Start the test</button></form></div>`;
   const d=EX.draft;
