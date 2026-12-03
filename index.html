@@ -359,6 +359,8 @@ td .btns{flex-wrap:nowrap}
 .skill input{width:18px;height:18px;flex:none;accent-color:var(--teal)}
 .btn svg{width:15px;height:15px;vertical-align:-3px}
 @media (max-width:700px){.hide-sm{display:none}}
+.nav-more{display:none!important}
+@media (max-width:760px){.nav a.nav-x{display:none}.nav a.nav-more{display:flex!important}.morelist a{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}.morelist a:last-child{border-bottom:0}.morelist svg{width:20px;height:20px;color:var(--muted)}.morelist .count{margin-inline-start:auto;background:var(--amber);color:#2a1600;font-size:11px;font-weight:700;border-radius:20px;padding:0 8px}}
 .lang-btn{font-weight:700;font-size:16px;font-family:"IBM Plex Sans Arabic",var(--body);background:var(--glass,transparent);border:1px solid var(--line)}
 html[dir=rtl]{--body:"IBM Plex Sans Arabic","Inter",system-ui,sans-serif;--display:"IBM Plex Sans Arabic","Sora",system-ui,sans-serif}
 html[dir=rtl] body{direction:rtl;letter-spacing:0}
@@ -460,6 +462,7 @@ const AR={
 "Pharmacists sign in with the first part of their work email (before @). Ask the admin for your first password.":"يدخل الصيادلة بالجزء الأول من إيميل العمل (قبل @). اطلب كلمة المرور الأولى من الأدمن.",
 "No trainees yet. Use “Add trainee” to start an onboarding.":"لا يوجد متدربون. استخدم \"إضافة متدرب\" لبدء التأهيل.","Search by name, branch or owner…":"ابحث بالاسم أو الفرع أو المسؤول…",
 "Al Haqu":"الحقو","Ad Darb":"الدرب","Samtah":"صامطة","Abu Arish":"أبو عريش","Al Aridah":"العارضة","Jazan (Airport)":"جازان (المطار)","Ahad Al Masarihah":"أحد المسارحة","Farasan":"فرسان","Al Qahmah (Asir)":"القحمة (عسير)","Sabya":"صبيا","Al Khalidiyah":"الخالدية","Al Rawdah":"الروضة","Baish":"بيش","Al Darb":"الدرب","Sharurah":"شرورة",
+"More":"المزيد",
 "Escape":"Escape"
 };
 const ARX=[
@@ -561,7 +564,8 @@ function render(){
   const reviewN=!isPh()?S.D.tasks.filter(t=>t.status==="open"&&canManage(t)).reduce((n,t)=>n+itemsOf(t).filter(i=>i.status==="submitted").length,0):0;
   if(hasPh()&&!S.askedProfile){S.askedProfile=true;const me=P(S.D.me.pharm_id);if(missingProfile(me)&&!S.D.requests.some(r=>r.status==="pending"))setTimeout(profileForm,300)}
   root.innerHTML=`<div class="app${collapsed?" collapsed":""}"><aside class="rail"><div class="mark"><img src="${LOGO}" alt="" class="mark-img"><div><h1>Task Leaders</h1><small>Jazan</small></div></div>
-  <nav class="nav">${views().map(([k,l])=>{const c=k==="approvals"?pendReq:k==="tasks"?(isPh()?myPend:reviewN):k==="training"?trainingCount():0;return`<a href="#${k}" class="${cur===k?"on":""}">${ICON[k]}<span>${l}</span>${c?`<span class="count">${c}</span>`:""}</a>`}).join("")}</nav>
+  <nav class="nav">${(()=>{const vs=views(),cnt=k=>k==="approvals"?pendReq:k==="tasks"?(isPh()?myPend:reviewN):k==="training"?trainingCount():0,over=vs.length>5,extra=over?vs.slice(4):[],moreOn=extra.some(v=>v[0]===cur),moreN=extra.reduce((n,v)=>n+cnt(v[0]),0);
+    return vs.map(([k,l],i)=>{const c=cnt(k);return`<a href="#${k}" class="${cur===k?"on":""}${over&&i>=4?" nav-x":""}">${ICON[k]}<span>${l}</span>${c?`<span class="count">${c}</span>`:""}</a>`}).join("")+(over?`<a href="#" class="nav-more${moreOn?" on":""}" data-act="more">${I('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>')}<span>More</span>${moreN?`<span class="count">${moreN}</span>`:""}</a>`:"")})()}</nav>
   <img src="${WORD}" alt="United Pharmacy" class="wordmark"></aside>
   <main><div class="mbrand"><img src="${LOGO}" alt=""><div><b>Task Leaders</b><small>Jazan</small></div></div><div class="wrap">${V[cur]()}</div></main></div>`;
 }
@@ -1088,6 +1092,7 @@ function mark(kind,id){const l=document.getElementById("layer");l.dataset.kind=k
 
 /* ---------- events ---------- */
 const A={
+  more(){const vs=views().slice(4),pr=pendingCount(),tc=trainingCount();drawer(`<div class="card"><h3>More</h3><div class="morelist">${vs.map(([k,l])=>{const c=k==="approvals"?pr:k==="training"?tc:0;return`<a href="#${k}">${ICON[k]}<span>${l}</span>${c?`<span class="count">${c}</span>`:""}</a>`}).join("")}</div></div>`)},
   lang(){LANG=LANG==="ar"?"en":"ar";ls.set("lang",LANG);applyLang();closeDrawer();render()},
   menu(){ls.set("menu",ls.get("menu")==="closed"?"open":"closed");render()},
   theme(){const t=isDark()?"light":"dark";document.documentElement.dataset.theme=t;ls.set("theme",t);render()},
