@@ -5,8 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Task Leaders</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#040f45">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Task Leaders">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: right-side navy rail (RTL) + content column; on phones the rail becomes a bottom tab bar. */
 /* Look: United Pharmacy navy (#040f45 from the logo) as the luxury ground; the logo's three ribbons
@@ -349,6 +357,16 @@ td .btns{flex-wrap:nowrap}
 .tq .tf{grid-column:1/-1}
 .skill{display:flex;gap:12px;align-items:center}
 .skill input{width:18px;height:18px;flex:none;accent-color:var(--teal)}
+.btn svg{width:15px;height:15px;vertical-align:-3px}
+@media (max-width:700px){.hide-sm{display:none}}
+.lang-btn{font-weight:700;font-size:16px;font-family:"IBM Plex Sans Arabic",var(--body);background:var(--glass,transparent);border:1px solid var(--line)}
+html[dir=rtl]{--body:"IBM Plex Sans Arabic","Inter",system-ui,sans-serif;--display:"IBM Plex Sans Arabic","Sora",system-ui,sans-serif}
+html[dir=rtl] body{direction:rtl;letter-spacing:0}
+html[dir=rtl] .drawer{right:auto;left:0}
+html[dir=rtl] .ar,html[dir=rtl] .dlist .rtl{text-align:right}
+html[dir=rtl] th{text-align:right}
+html[dir=rtl] .hero::after{background-position:left -30px center}
+html[dir=rtl] input[type=date],html[dir=rtl] input[type=tel],html[dir=rtl] input[type=email],html[dir=rtl] .num{direction:ltr;text-align:right}
 </style>
 </head>
 <body>
@@ -362,6 +380,121 @@ const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let S={token:ls.get("tl_token"),D:null,busy:false};
 let regionF="All",q="",taskF="open";
+/* ---------- Arabic / English ---------- */
+let LANG=ls.get("lang")==="ar"?"ar":"en";
+const MA=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const AR={
+"Overview":"نظرة عامة","Branches":"الفروع","My Branch":"فرعي","Pharmacists":"الصيادلة","Tasks":"المهام","Training":"التدريب","Approvals":"الموافقات","Users":"المستخدمون","Scorecard":"تقييم الفروع",
+"Task Leaders":"Task Leaders","United Pharmacy":"صيدلية المتحدة","United Pharmacy · Jazan":"صيدلية المتحدة · جازان","Jazan":"جازان","Najran":"نجران",
+"Username":"اسم المستخدم","Password":"كلمة المرور","Sign in":"تسجيل الدخول","Sign out":"تسجيل الخروج","Change password":"تغيير كلمة المرور","Set your password":"تعيين كلمة المرور",
+"Current password":"كلمة المرور الحالية","New password":"كلمة المرور الجديدة","Repeat new password":"أعد كتابة كلمة المرور الجديدة","Save password":"حفظ كلمة المرور","Password saved":"تم حفظ كلمة المرور",
+"The new passwords do not match.":"كلمتا المرور غير متطابقتين.","Later":"لاحقاً","Loading…":"جارٍ التحميل…","Menu":"القائمة","Show or hide the menu":"إظهار أو إخفاء القائمة","Light / Dark":"فاتح / داكن","Toggle light and dark mode":"تبديل الوضع الفاتح والداكن",
+"Pharmacists sign in with the first part of their work email (before @). Ask the admin for your temporary password.":"يدخل الصيادلة بالجزء الأول من إيميل العمل (قبل @). اطلب كلمة المرور المؤقتة من الأدمن.",
+"Welcome. Please replace your temporary password with your own (at least 8 characters).":"أهلاً بك. من فضلك غيّر كلمة المرور المؤقتة بكلمة خاصة بك (8 أحرف على الأقل).",
+"The platform is being connected. Sign-in opens once setup is finished.":"جارٍ ربط المنصة. يفتح الدخول بعد انتهاء الإعداد.","The platform is not connected yet.":"المنصة غير متصلة بعد.","Your session ended. Please sign in again.":"انتهت الجلسة. سجّل الدخول مرة أخرى.",
+"Admin":"أدمن","Platform admin":"أدمن المنصة","Task leader":"تاسك ليدر","Task leaders":"التاسك ليدرز","Pharmacist":"صيدلي","Pharmacist + task leader":"صيدلي + تاسك ليدر","Install app":"تثبيت التطبيق","Install on this device":"تثبيت على هذا الجهاز",
+"Open tasks":"المهام المفتوحة","Task completion":"نسبة إنجاز المهام","Task progress":"تقدم المهام","open tasks, all branches":"المهام المفتوحة، كل الفروع","Accepted":"مقبولة","Awaiting review":"بانتظار المراجعة","Pending":"قيد الانتظار","Returned":"مُعادة",
+"Branch licenses":"تراخيص الفروع","Compliant":"سليمة","Needs attention":"تحتاج متابعة","Expired":"منتهية","Pharmacist licenses":"تراخيص الصيادلة","MOH + SCFHS":"الوزارة + الهيئة","Valid":"سارية","Within 60 days":"خلال 60 يوم","Missing":"غير مدخلة",
+"All tasks":"كل المهام","No open tasks yet.":"لا توجد مهام مفتوحة.","Overall completion":"نسبة الإنجاز الكلية","Completion by region":"الإنجاز حسب المنطقة","Temporary covers":"التغطيات المؤقتة","No active covers.":"لا توجد تغطيات حالياً.",
+"License alerts":"تنبيهات التراخيص","expired or due within 60 days":"منتهية أو تنتهي خلال 60 يوم","All branch licenses are valid.":"كل تراخيص الفروع سارية.","Branch ranking":"ترتيب الفروع","Full scorecard":"التقييم الكامل","Best on-time delivery":"الأفضل في التسليم في الموعد","Needs follow-up":"تحتاج متابعة",
+"My licenses":"تراخيصي","Complete my data":"استكمال بياناتي","Request an update":"طلب تعديل","Renew":"تجديد","Name (Arabic)":"الاسم بالعربي","SAP number":"رقم الساب","National ID / Iqama":"رقم الهوية / الإقامة","Mobile":"الجوال","MOH license":"ترخيص الوزارة","MOH expiry":"انتهاء ترخيص الوزارة",
+"SCFHS registration":"تسجيل الهيئة","SCFHS expiry":"انتهاء تسجيل الهيئة","Branch files":"ملفات الفرع","My tasks":"مهامي","My leave":"إجازاتي","Request leave":"طلب إجازة","No tasks for your branch right now.":"لا توجد مهام لفرعك حالياً.","My branch tasks":"مهام فرعي",
+"Your account is not linked to a pharmacist record yet. Please contact the admin.":"حسابك غير مربوط بسجل صيدلي. تواصل مع الأدمن.",
+"MOH License":"ترخيص وزارة الصحة","Balady License":"رخصة بلدي","Civil Defense":"الدفاع المدني","Pest Control Contract":"عقد مكافحة الحشرات","Security Contract":"عقد الحراسة الأمنية","Waste Contract":"عقد النفايات الطبية","Coding Certificate":"شهادة الترميز",
+"Not currently required":"غير مطلوب حالياً","Not on file":"غير موجود","On file":"موجود","Auto-renewal":"تجديد تلقائي",
+"Search by number or city…":"ابحث برقم الفرع أو المدينة…","No branches match.":"لا توجد فروع مطابقة.","All":"الكل","None":"بدون",
+"Branch details":"بيانات الفرع","Edit":"تعديل","Municipality":"البلدية","Area":"المساحة","Phone":"الهاتف","Manager":"المدير","Working hours":"ساعات العمل","Notes":"ملاحظات","Licenses & contracts":"التراخيص والعقود","Renew a license":"تجديد ترخيص",
+"Pharmacists here now":"الصيادلة الموجودون الآن","No pharmacists assigned.":"لا يوجد صيادلة.","No pharmacists assigned":"لا يوجد صيادلة","Open":"فتح","Branch files on Drive":"ملفات الفرع على درايف","Loading folders…":"جارٍ تحميل المجلدات…",
+"Licenses folder":"مجلد التراخيص","All Branches Essentials":"أساسيات كل الفروع","Branch records":"سجلات الفرع","Open folder":"فتح المجلد","This folder is empty.":"المجلد فارغ.","No licenses folder found for this branch.":"لا يوجد مجلد تراخيص لهذا الفرع.",
+"No essentials folder found for this branch.":"لا يوجد مجلد أساسيات لهذا الفرع.","No records folder found for this branch.":"لا يوجد مجلد سجلات لهذا الفرع.","Open branch folder":"فتح مجلد الفرع","Refresh files":"تحديث الملفات","Refreshing…":"جارٍ التحديث…",
+"City":"المدينة","Region":"المنطقة","Area (m²)":"المساحة (م²)","Branch manager":"مدير الفرع","MOH license expiry":"انتهاء ترخيص الوزارة","Balady expiry":"انتهاء رخصة بلدي","Civil Defense expiry":"انتهاء الدفاع المدني","Pest control expiry":"انتهاء مكافحة الحشرات",
+"Security contract expiry":"انتهاء عقد الحراسة","Waste contract expiry":"انتهاء عقد النفايات","Coding certificate":"شهادة الترميز","Yes":"نعم","No":"لا","Save":"حفظ","Cancel":"إلغاء","Close":"إغلاق","Branch saved":"تم حفظ الفرع",
+"Add pharmacist":"إضافة صيدلي","Search by name, SAP, email or branch…":"ابحث بالاسم أو الساب أو الإيميل أو الفرع…","Name":"الاسم","SAP":"الساب","Branch now":"الفرع الحالي","MOH Expiry":"انتهاء الوزارة","SCFHS Registration":"تسجيل الهيئة","SCFHS Expiry":"انتهاء الهيئة","Manage":"إدارة",
+"location includes active covers":"الموقع يشمل التغطيات الحالية","Edit pharmacist":"تعديل صيدلي","Name (English)":"الاسم بالإنجليزي","Work email":"إيميل العمل","Branch":"الفرع","Choose…":"اختر…","MOH license number":"رقم ترخيص الوزارة","SCFHS registration number":"رقم تسجيل الهيئة",
+"Also works at (branch numbers, comma separated)":"يعمل أيضاً في (أرقام الفروع مفصولة بفاصلة)","Status":"الحالة","Active":"نشط","Left the region":"غادر المنطقة","Move or cover":"نقل أو تغطية","Transfer (permanent)":"نقل (دائم)","Temporary cover":"تغطية مؤقتة","To branch":"إلى فرع",
+"Start":"البداية","End (cover only)":"النهاية (للتغطية فقط)","Note":"ملاحظة","Reason, e.g. annual leave cover":"السبب، مثل تغطية إجازة سنوية","Details":"البيانات","Move / cover":"نقل / تغطية","Arabic name":"الاسم بالعربي","Email":"الإيميل","National ID":"رقم الهوية","Home branch":"الفرع الأساسي",
+"Now at":"موجود الآن في","Also at":"يعمل أيضاً في","SCFHS":"الهيئة","End cover today":"إنهاء التغطية اليوم","Movement history":"سجل التنقلات","No moves recorded yet.":"لا توجد تنقلات مسجلة.","Cover":"تغطية","Transfer":"نقل","active":"نشطة","ended":"منتهية","done":"تم","Leave":"الإجازات",
+"New pharmacist":"صيدلي جديد","Pharmacist saved":"تم حفظ الصيدلي","Cover ended":"تم إنهاء التغطية",
+"New task":"مهمة جديدة","Closed":"مغلقة","My branch":"فرعي","Overdue":"متأخرة","No tasks here yet.":"لا توجد مهام هنا.","Tasks assigned to your branch":"المهام المطلوبة من فرعك","Tasks for your own branch":"مهام فرعك","All tasks across task leaders":"كل المهام لكل التاسك ليدرز",
+"Create tasks, follow up and review branch responses":"أنشئ المهام وتابع وراجع ردود الفروع","Mark done":"تم التنفيذ","Fill form":"تعبئة النموذج","Edit answers":"تعديل الإجابات","Open form":"فتح النموذج","Edit task":"تعديل المهمة","Start from a template":"ابدأ من قالب","— Blank task —":"— مهمة فارغة —",
+"Title":"العنوان","Due date":"تاريخ التسليم","Form response sheet link (optional)":"رابط شيت ردود النموذج (اختياري)","Form questions":"أسئلة النموذج","optional · branches answer these when they complete the task":"اختياري · تجاوب الفروع عليها عند إنهاء المهمة","+ Add question":"+ إضافة سؤال",
+"Also save as a template for next time":"احفظها كقالب للمرات القادمة","Create task":"إنشاء المهمة","Due":"التسليم","Created":"تاريخ الإنشاء","Form sheet":"شيت النموذج","Sync form responses":"مزامنة ردود النموذج","Close task":"إغلاق المهمة","Reopen":"إعادة فتح","Tap a branch to review":"اضغط على فرع للمراجعة",
+"Question":"السؤال","Required":"إجباري","Remove question":"حذف السؤال","Options, separated by commas":"الخيارات مفصولة بفاصلة","Short answer":"إجابة قصيرة","Paragraph":"فقرة","Number":"رقم","Date":"تاريخ","Choice list":"قائمة اختيارات","Yes / No":"نعم / لا","Photo or file":"صورة أو ملف",
+"Responses":"الردود","No responses yet.":"لا توجد ردود بعد.","By":"بواسطة","Excel":"Excel","PDF":"PDF","Submit":"إرسال","Note for the task leader (optional)":"ملاحظة للتاسك ليدر (اختياري)","Returned by the task leader:":"أعادها التاسك ليدر:","Note to the branch (optional)":"ملاحظة للفرع (اختياري)",
+"Required when returning":"إجبارية عند الإعادة","Accept":"قبول","Return":"إعادة","Reset to pending":"إرجاع لقيد الانتظار","Task saved":"تم حفظ المهمة","Task closed":"تم إغلاق المهمة","Task reopened":"تم إعادة فتح المهمة","Returned to the branch":"تمت الإعادة للفرع","Submitted. The task leader will review it.":"تم الإرسال. سيراجعه التاسك ليدر.",
+"Marked as done. The task leader will review it.":"تم. سيراجعه التاسك ليدر.","Add a note so the branch knows what to fix":"اكتب ملاحظة ليعرف الفرع المطلوب تعديله","Sending…":"جارٍ الإرسال…","No new form responses":"لا توجد ردود جديدة","Optional message to include in the reminder email:":"رسالة اختيارية تُضاف لإيميل التذكير:",
+"Optional note for the task leader:":"ملاحظة اختيارية للتاسك ليدر:","Allow pop-ups for this site to export PDF":"اسمح بالنوافذ المنبثقة لتصدير PDF","Could not load the Excel tool. Check the connection and try again.":"تعذر تحميل أداة Excel. تأكد من الاتصال وحاول مرة أخرى.","Files must be 10 MB or smaller":"حجم الملف يجب ألا يزيد عن 10 ميجا",
+"Please answer:":"من فضلك أجب على:","Please add:":"من فضلك أضف:","Current:":"الحالي:","choose a new file to replace it":"اختر ملفاً جديداً لاستبداله",
+"Complete your data":"استكمال بياناتك","Please check and complete your license data. The admin reviews it before it shows on the platform.":"راجع واستكمل بيانات تراخيصك. يراجعها الأدمن قبل ظهورها على المنصة.","National ID / Iqama number":"رقم الهوية / الإقامة","Mobile number":"رقم الجوال",
+"Send for approval":"إرسال للموافقة","Field":"الحقل","New value":"القيمة الجديدة","For dates use YYYY-MM-DD":"للتواريخ اكتب YYYY-MM-DD","Note (optional)":"ملاحظة (اختياري)","The admin approves the change before it shows on the platform.":"يوافق الأدمن على التعديل قبل ظهوره على المنصة.","Send request":"إرسال الطلب",
+"Request sent to the admin":"تم إرسال الطلب للأدمن","Approve all":"موافقة على الكل","Current":"الحالي","Requested":"المطلوب","Approve":"موافقة","Reject":"رفض","Recent decisions":"آخر القرارات","approved":"تمت الموافقة","rejected":"مرفوض","Approved and applied":"تمت الموافقة والتطبيق","Rejected":"مرفوض",
+"Nothing waiting for approval.":"لا يوجد شيء بانتظار الموافقة.","Data updates":"تعديلات البيانات","License renewals":"تجديد التراخيص","Leave requests":"طلبات الإجازة","No renewals waiting.":"لا توجد تجديدات بانتظار الموافقة.","No leave requests waiting.":"لا توجد طلبات إجازة بانتظار الموافقة.",
+"Current expiry":"الانتهاء الحالي","New expiry":"الانتهاء الجديد","View file":"عرض الملف","Cover pharmacist":"الصيدلي المغطي","No cover needed":"لا يحتاج تغطية","Suggested:":"مقترح:","Already works at this branch":"يعمل في هذا الفرع أصلاً",
+"Add user":"إضافة مستخدم","Search users…":"ابحث في المستخدمين…","Temporary passwords show here until the user signs in and sets their own. Share each one privately.":"كلمات المرور المؤقتة تظهر هنا حتى يدخل المستخدم ويغيرها. أرسل كل واحدة بشكل خاص.","Role":"الصلاحية","Temporary password":"كلمة المرور المؤقتة",
+"Last sign-in":"آخر دخول","Set by user":"عيّنها المستخدم","Disabled":"معطل","Make task leader":"جعله تاسك ليدر","Remove leader":"إزالة التاسك ليدر","Reset password":"إعادة تعيين كلمة المرور","Edit user":"تعديل مستخدم","Display name":"الاسم الظاهر",
+"Linked pharmacist record (required for pharmacists, optional for task leaders)":"سجل الصيدلي المرتبط (إجباري للصيادلة، اختياري للتاسك ليدرز)","User saved":"تم حفظ المستخدم","Now a task leader":"أصبح تاسك ليدر","Back to pharmacist":"رجع صيدلي",
+"Renew my license":"تجديد ترخيصي","License":"الترخيص","New license number":"رقم الترخيص الجديد","License or contract number (optional)":"رقم الترخيص أو العقد (اختياري)","New expiry date":"تاريخ الانتهاء الجديد","Renewed license (PDF or photo)":"الترخيص المجدد (PDF أو صورة)",
+"After the admin approves, the file is saved in the branch licenses folder on Drive with the standard name, and the new expiry shows on the platform.":"بعد موافقة الأدمن يُحفظ الملف في مجلد تراخيص الفرع على درايف بالاسم المعتمد، ويظهر تاريخ الانتهاء الجديد على المنصة.",
+"After the admin approves, your new license number and expiry show on the platform.":"بعد موافقة الأدمن يظهر رقم الترخيص الجديد وتاريخ انتهائه على المنصة.","MOH practice license":"ترخيص مزاولة المهنة","Waiting for approval":"بانتظار الموافقة","Approved":"تمت الموافقة","Not approved":"لم تتم الموافقة","Replaced":"تم استبداله","Cancelled":"ملغي",
+"Uploading…":"جارٍ الرفع…","Sent. The admin will review the renewal.":"تم الإرسال. سيراجع الأدمن التجديد.","Attach the renewed license":"أرفق الترخيص المجدد","Approved: expiry updated and file saved":"تمت الموافقة: تم تحديث التاريخ وحفظ الملف","Returned to the pharmacist":"تمت الإعادة للصيدلي",
+"Why is it returned? The pharmacist sees this note.":"سبب الإعادة؟ الصيدلي سيرى هذه الملاحظة.","This opens after the next platform update.":"تفتح بعد تحديث المنصة القادم.",
+"Type":"النوع","From":"من","To":"إلى","Annual leave":"إجازة سنوية","Sick leave":"إجازة مرضية","Emergency leave":"إجازة اضطرارية","Other":"أخرى","e.g. travel, medical appointment":"مثلاً سفر، موعد طبي","The admin approves the leave and arranges a cover for your branch.":"يوافق الأدمن على الإجازة ويرتب تغطية لفرعك.",
+"Leave request sent to the admin":"تم إرسال طلب الإجازة للأدمن","Leave approved":"تمت الموافقة على الإجازة","Leave approved and cover saved":"تمت الموافقة على الإجازة وحفظ التغطية","Leave rejected":"تم رفض الإجازة","Leave request cancelled":"تم إلغاء طلب الإجازة","Cancel this leave request?":"إلغاء طلب الإجازة؟",
+"No leave requests yet.":"لا توجد طلبات إجازة.","Leave requests open after the next platform update.":"طلبات الإجازة تفتح بعد تحديث المنصة القادم.","The end date is before the start date":"تاريخ النهاية قبل تاريخ البداية","Add a note with the reason":"اكتب ملاحظة بالسبب",
+"On-time task delivery by branch and by task leader":"التسليم في الموعد لكل فرع ولكل تاسك ليدر","On time = the branch submitted before or on the due date. Tasks without a due date count in Completed only.":"في الموعد = الفرع سلّم قبل أو في تاريخ التسليم. المهام بدون تاريخ تُحسب في المنجزة فقط.",
+"Rank":"الترتيب","Completed":"المنجزة","On time":"في الموعد","Overdue now":"متأخرة الآن","On-time rate":"نسبة الالتزام","No due tasks yet":"لا توجد مهام بموعد بعد","Open":"فتح","Branch responses accepted":"ردود الفروع المقبولة","Waiting for review":"بانتظار المراجعة","No tasks yet.":"لا توجد مهام.",
+"Training tasks · one per trainee, followed by its owner":"مهام التدريب · مهمة لكل متدرب يتابعها مسؤوله","Add trainee":"إضافة متدرب","Training needs the next backend update. Paste the new Code.gs, run setup, and deploy a new version. Everything else keeps working.":"التدريب يحتاج تحديث السكريبت القادم. باقي المنصة تعمل.",
+"Onboarding of new pharmacists":"تأهيل الصيادلة الجدد","In training":"تحت التدريب","Activated":"تم التفعيل","Withdrawn":"منسحب","Code sent":"تم إرسال الكود","In progress":"جارٍ","Needs grading":"يحتاج تصحيح","Passed":"ناجح","Not passed":"لم ينجح","Placement test":"اختبار تحديد المستوى",
+"New test":"اختبار جديد","Skills checklist":"قائمة المهارات","Training plan":"خطة التدريب","Progress notes":"ملاحظات التقدم","Training owner":"مسؤول التدريب","Training start":"بداية التدريب","Training rotation":"جدول التدريب","Ready for activation":"جاهز للتفعيل","Activate":"تفعيل","Withdraw":"سحب",
+"Reopen training":"إعادة فتح التدريب","Add note":"إضافة ملاحظة","Evaluation":"التقييم","Excellent":"ممتاز","Meets expectations":"يلبي التوقعات","Below expectations":"أقل من المتوقع","Weak":"ضعيف","No notes yet.":"لا توجد ملاحظات.","Edit trainee":"تعديل متدرب","Trainees at my branch":"المتدربون في فرعي",
+"Orientation & company SOPs":"التعريف بالشركة والإجراءات","Prescription reading & dispensing":"قراءة الوصفات والصرف","Controlled medicines handling":"التعامل مع الأدوية المراقبة","Customer service & complaints":"خدمة العملاء والشكاوى","Insurance & e-prescriptions":"التأمين والوصفات الإلكترونية",
+"Patient counseling & OTC":"إرشاد المرضى والأدوية بدون وصفة","POS, cash & SAP transactions":"نقاط البيع والنقدية وعمليات SAP","Receiving, stock & expiry control":"الاستلام والمخزون ومتابعة الصلاحية","Sales targets & KPIs":"أهداف المبيعات والمؤشرات","Storage & cold chain":"التخزين وسلسلة التبريد",
+"Test code":"كود الاختبار","Start the test":"ابدأ الاختبار","Submit answers":"إرسال الإجابات","Submit your answers now? You cannot change them after.":"إرسال الإجابات الآن؟ لا يمكن تعديلها بعد ذلك.","Your answers were submitted. Your trainer will share the result with you.":"تم إرسال إجاباتك. سيبلغك المدرب بالنتيجة.",
+"Enter the test code your trainer sent you. The timer starts when you press Start.":"اكتب كود الاختبار الذي أرسله المدرب. يبدأ الوقت عند الضغط على ابدأ.","Time":"الوقت","Points":"الدرجات","Pass mark":"درجة النجاح","Save test":"حفظ الاختبار","Test saved":"تم حفظ الاختبار","Copy link":"نسخ الرابط","Link and code copied":"تم نسخ الرابط والكود",
+"Note added":"تمت إضافة الملاحظة","Training reopened":"تمت إعادة فتح التدريب","Training withdrawn":"تم سحب التدريب","Test code cancelled":"تم إلغاء كود الاختبار","Cancel this test code?":"إلغاء كود الاختبار؟","Withdraw this trainee? You can reopen the training later.":"سحب هذا المتدرب؟ يمكنك إعادة فتح التدريب لاحقاً.",
+"Unknown action":"إجراء غير معروف","Pass":"ناجح","Total":"المجموع","Question":"السؤال","Questions":"الأسئلة","Answers":"الإجابات","Started":"بدأ","Submitted":"تم الإرسال","Submitted by":"أرسلها","Submitted at":"وقت الإرسال","Owner":"المسؤول","Exported":"تاريخ التصدير","Task":"المهمة",
+"Remind":"تذكير","Remove":"حذف","Test":"اختبار","Done":"تم","Now":"الآن","Next":"التالي","WhatsApp":"واتساب","True":"صح","False":"خطأ","True / False":"صح / خطأ","Multiple choice":"اختيار من متعدد","Written answer":"إجابة مكتوبة","Written answers":"إجابات مكتوبة","Correct:":"الصحيح:","Answer:":"الإجابة:",
+"Joins branch":"ينضم لفرع","Instructions for the trainee":"تعليمات للمتدرب","Licenses and IDs":"التراخيص والهوية","Still missing:":"ما زال ناقص:","Not entered":"غير مدخل","Not decided yet":"لم يحدد بعد","Not placed today":"غير موزع اليوم","Training branch today":"فرع التدريب اليوم","fill in when issued":"تُعبأ عند الإصدار",
+"Grades saved. Some answers still need points.":"تم حفظ الدرجات. بعض الإجابات تحتاج تصحيح.","Save grades":"حفظ الدرجات","Create test code":"إنشاء كود اختبار","Code valid for":"الكود صالح لمدة","24 hours":"24 ساعة","3 days":"3 أيام","7 days":"7 أيام","No test sent yet.":"لم يُرسل اختبار بعد.","Activate anyway":"تفعيل على أي حال","Activate as pharmacist":"تفعيل كصيدلي",
+"accepted":"مقبولة","compliant":"سليمة","valid":"سارية","Open training":"فتح التدريب","in training":"تحت التدريب","ready to activate":"جاهز للتفعيل","tests to grade":"اختبارات للتصحيح","Placement tests":"اختبارات تحديد المستوى",
+"Pharmacists sign in with the first part of their work email (before @). Ask the admin for your first password.":"يدخل الصيادلة بالجزء الأول من إيميل العمل (قبل @). اطلب كلمة المرور الأولى من الأدمن.",
+"No trainees yet. Use “Add trainee” to start an onboarding.":"لا يوجد متدربون. استخدم \"إضافة متدرب\" لبدء التأهيل.","Search by name, branch or owner…":"ابحث بالاسم أو الفرع أو المسؤول…",
+"Al Haqu":"الحقو","Ad Darb":"الدرب","Samtah":"صامطة","Abu Arish":"أبو عريش","Al Aridah":"العارضة","Jazan (Airport)":"جازان (المطار)","Ahad Al Masarihah":"أحد المسارحة","Farasan":"فرسان","Al Qahmah (Asir)":"القحمة (عسير)","Sabya":"صبيا","Al Khalidiyah":"الخالدية","Al Rawdah":"الروضة","Baish":"بيش","Al Darb":"الدرب","Sharurah":"شرورة",
+"Escape":"Escape"
+};
+const ARX=[
+[/^(\d+) branches$/,"$1 فرع"],[/^(\d+) pharmacists?$/,"$1 صيدلي"],[/^(\d+) pharmacists? now$/,"$1 صيدلي الآن"],[/^Branch (\S+)$/,"فرع $1"],[/^Branch (\S+) licenses$/,"تراخيص فرع $1"],[/^Edit branch (\S+)$/,"تعديل فرع $1"],
+[/^Cover until (.+)$/,"تغطية حتى $1"],[/^On leave until (.+)$/,"في إجازة حتى $1"],[/^Due (.+)$/,"التسليم $1"],[/^due (.+)$/,"التسليم $1"],[/^Welcome, (.+)$/,"أهلاً، $1"],[/^Also (.+)$/,"أيضاً $1"],[/^home (\S+)$/,"الأساسي $1"],[/^home branch (\S+)$/,"الفرع الأساسي $1"],
+[/^(\d+) shown$/,"$1 ظاهر"],[/^(\d+) waiting$/,"$1 بانتظار"],[/^(\d+) active$/,"$1 نشطة"],[/^(\d+) to review$/,"$1 للمراجعة"],[/^(\d+)\/(\d+) accepted$/,"$1/$2 مقبولة"],[/^(\d+)\/(\d+) on time$/,"$1/$2 في الموعد"],[/^(\d+) overdue$/,"$1 متأخرة"],[/^Remind (\d+) pending$/,"تذكير $1 متأخرين"],
+[/^(\d+) days$/,"$1 يوم"],[/^(\d+) days left$/,"باقي $1 يوم"],[/^Sent by (.+)$/,"أرسلها $1"],[/^by (.+)$/,"بواسطة $1"],[/^sent (.+)$/,"أُرسل $1"],[/^New expiry (.+)$/,"الانتهاء الجديد $1"],[/^Cover: (.+)$/,"التغطية: $1"],[/^Approve all \((\d+)\)$/,"موافقة على الكل ($1)"],
+[/^(\d+) waiting$/,"$1 بانتظار"],[/^Renew a license$/,"تجديد ترخيص"],[/^Renew a license · Branch (.+)$/,"تجديد ترخيص · فرع $1"],[/^Same city \((.+)\)$/,"نفس المدينة ($1)"],[/^Branch (\S+) keeps another pharmacist$/,"فرع $1 فيه صيدلي آخر"],[/^Only pharmacist at (\S+)$/,"الصيدلي الوحيد في $1"],
+[/^Also at branch (\S+): (.+)$/,"موجود أيضاً في فرع $1: $2"],[/^No other pharmacist at branch (\S+) for these dates$/,"لا يوجد صيدلي آخر في فرع $1 في هذه التواريخ"],[/^(\d+) admin$/,"$1 أدمن"],[/^(\d+) task leaders$/,"$1 تاسك ليدر"],
+[/^(\d+) update request\(s\) waiting for admin approval\.$/,"$1 طلب تعديل بانتظار موافقة الأدمن."],[/^Approve all (\d+) requests and apply them\?$/,"الموافقة على كل الطلبات ($1) وتطبيقها؟"],[/^(\d+) requests approved$/,"تمت الموافقة على $1 طلب"],
+[/^Give (.+) task leader permissions\?$/,"منح $1 صلاحيات التاسك ليدر؟"],[/^Remove task leader permissions from (.+)\?$/,"إزالة صلاحيات التاسك ليدر من $1؟"],[/^Create a new temporary password for (.+)\?$/,"إنشاء كلمة مرور مؤقتة جديدة لـ $1؟"],
+[/^New temporary password for (.+): (.+)$/,"كلمة المرور المؤقتة الجديدة لـ $1: $2"],[/^User created\. Temporary password: (.+)$/,"تم إنشاء المستخدم. كلمة المرور المؤقتة: $1"],[/^Reminder sent to (\d+) branches \((\d+) emails\)$/,"تم إرسال التذكير لـ $1 فرع ($2 إيميل)"],
+[/^No emails found for the pending branches$/,"لا توجد إيميلات للفروع المتأخرة"],[/^(\d+) branches marked from the form$/,"تم تحديث $1 فرع من النموذج"],[/^Cover saved: branch (\S+) until (.+)$/,"تم حفظ التغطية: فرع $1 حتى $2"],[/^Transferred to branch (\S+)$/,"تم النقل لفرع $1"],
+[/^Sent (\d+) update\(s\) for approval$/,"تم إرسال $1 تعديل للموافقة"],[/^No changes to send$/,"لا توجد تعديلات للإرسال"],[/^(\d+) waiting · data updates, license renewals and leave$/,"$1 بانتظار · تعديلات البيانات والتجديدات والإجازات"],
+[/^Please answer: (.+)$/,"من فضلك أجب على: $1"],[/^Please add: (.+)$/,"من فضلك أضف: $1"],[/^Returned: (.+)$/,"مُعادة: $1"],[/^covering until (.+) \(home branch (\S+)\)$/,"يغطي حتى $1 (الفرع الأساسي $2)"],[/^last update (.+)$/,"آخر تحديث $1"],[/^Note: (.+)$/,"ملاحظة: $1"],
+[/^(.+) Municipality$/,(m,a)=>"بلدية "+(tr1(a)??a)],[/^(.+) \((\d+)\)$/,(m,a,n)=>(tr1(a)??a)+" ("+n+")"],[/^(\d+) (in training|tests to grade|ready to activate)$/,(m,n,a)=>n+" "+tr1(a)],
+[/^A transfer changes the home branch now\. A cover places the pharmacist at the other branch between the two dates, then they return to branch (\S+) automatically\.$/,"النقل يغير الفرع الأساسي فوراً. التغطية تضع الصيدلي في الفرع الآخر بين التاريخين، ثم يرجع لفرع $1 تلقائياً."]
+];
+function tr1(x){if(Object.prototype.hasOwnProperty.call(AR,x))return AR[x];for(const [re,rep] of ARX){if(re.test(x))return x.replace(re,rep)}return null}
+function T(s){if(LANG!=="ar"||s==null)return s;s=String(s);const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];if(!core||!/[A-Za-z]/.test(core))return s;
+  let r=tr1(core);
+  if(r===null&&core.includes(" · "))r=core.split(" · ").map(x=>tr1(x)??x).join(" · ");
+  if(r===null&&/:$/.test(core)){const b=tr1(core.slice(0,-1));if(b!==null)r=b+":"}
+  return r===null?s:m[1]+r+m[3]}
+const SKIP=".ar,.mono,[dir=auto],script,style,textarea,.notr";
+function trText(n){const p=n.parentElement;if(!p||p.closest(SKIP))return;const v=T(n.data);if(v!==n.data)n.data=v}
+function trNode(root){if(LANG!=="ar")return;if(root.nodeType===3)return trText(root);if(root.nodeType!==1||root.closest(SKIP))return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[];let n;while((n=w.nextNode()))list.push(n);list.forEach(trText);
+  [root,...root.querySelectorAll("[placeholder],[title],[aria-label]")].forEach(e=>["placeholder","title","aria-label"].forEach(a=>{const v=e.getAttribute&&e.getAttribute(a);if(v){const t=T(v);if(t!==v)e.setAttribute(a,t)}}))}
+new MutationObserver(ms=>{if(LANG!=="ar")return;ms.forEach(m=>m.addedNodes.forEach(trNode))}).observe(document.documentElement,{childList:true,subtree:true});
+function applyLang(){const h=document.documentElement;h.lang=LANG;h.dir=LANG==="ar"?"rtl":"ltr"}
+applyLang();
+{const c=window.confirm.bind(window),p=window.prompt.bind(window),a=window.alert.bind(window);window.confirm=m=>c(T(m));window.prompt=(m,d)=>p(T(m),d);window.alert=m=>a(T(m))}
+const langBtn=()=>`<button class="theme-btn lang-btn" data-act="lang" title="${LANG==="ar"?"English":"العربية"}" aria-label="${LANG==="ar"?"English":"العربية"}">${LANG==="ar"?"EN":"ع"}</button>`;
+
 
 /* ---------- theme ---------- */
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
@@ -377,14 +510,14 @@ async function api(action,p={}){
 }
 const REGIONS=["Jazan"]; // Najran separated from the area on 2026-12-03; its data stays in the sheet, hidden here
 function scope(D){const keep=new Set(D.branches.filter(b=>REGIONS.includes(b.region)).map(b=>b.code));D.branches=D.branches.filter(b=>keep.has(b.code));D.pharmacists=(D.pharmacists||[]).filter(p=>keep.has(String(p.current))||p.id===D.me.pharm_id);(D.tasks||[]).forEach(t=>{if(t.items)t.items=t.items.filter(i=>keep.has(String(i.branch)))});D.tasks=(D.tasks||[]).filter(t=>!t.items||t.items.length)}
-async function load(){S.D=await api("data");scope(S.D);S.D.hasTraining="trainees" in S.D;["templates","requests","users","moves","tasks","leaders","trainees","traineeLog","tests","attempts"].forEach(k=>{if(!Array.isArray(S.D[k]))S.D[k]=[]});S.D.oldApi=!("templates" in S.D);render()}
+async function load(){S.D=await api("data");scope(S.D);S.D.hasTraining="trainees" in S.D;S.D.hasV5="leaves" in S.D;["templates","requests","users","moves","tasks","leaders","trainees","traineeLog","tests","attempts","leaves","renewals"].forEach(k=>{if(!Array.isArray(S.D[k]))S.D[k]=[]});S.D.oldApi=!("templates" in S.D);render()}
 function signOut(silent){if(!silent&&S.token)api("logout").catch(()=>{});S.token=null;S.D=null;ls.set("tl_token",null);closeDrawer();render()}
 function toast(m,bad){const t=document.createElement("div");t.className="toast";t.textContent=m;if(bad)t.style.background="var(--bad)";document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
 async function act(btn,fn,okMsg){if(btn){btn.disabled=true}try{const r=await fn();await load();if(okMsg)toast(typeof okMsg==="function"?okMsg(r):okMsg);return r}catch(e){toast(e.message,true)}finally{if(btn)btn.disabled=false}}
 
 /* ---------- dates ---------- */
 const M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const fmt=d=>{if(!d)return"";const [y,m,dd]=String(d).slice(0,10).split("-");return y&&m?`${+dd} ${M[+m-1]} ${y}`:esc(d)};
+const fmt=d=>{if(!d)return"";const [y,m,dd]=String(d).slice(0,10).split("-");return y&&m?`${+dd} ${(LANG==="ar"?MA:M)[+m-1]} ${y}`:esc(d)};
 const daysTo=d=>Math.round((new Date(String(d).slice(0,10))-new Date(S.D.today))/864e5);
 const EXP=d=>{if(!d)return`<span style="color:var(--muted)">—</span>`;const n=daysTo(d);return`<span class="pill p-${n<0?"bad":n<=60?"warn":"ok"}">${fmt(d)}</span>`};
 
@@ -393,7 +526,7 @@ const role=()=>S.D.me.role, hasPh=()=>!!(S.D.me.pharm_id&&P(S.D.me.pharm_id)), m
 const B=c=>S.D.branches.find(b=>b.code===String(c))||{code:String(c),region:"",city:""};
 const P=id=>S.D.pharmacists.find(p=>p.id===String(id));
 const here=c=>S.D.pharmacists.filter(p=>p.current===String(c)&&p.active!=="FALSE");
-const userName=u=>(S.D.leaders.find(l=>l.username===u)||{}).name||u;
+const userName=u=>(S.D.leaders.find(l=>l.username===u)||{}).name||((S.D.users||[]).find(x=>x.username===u)||{}).display_name||(S.D.pharmacists.find(p=>p.email&&p.email.split("@")[0].toLowerCase()===u)||{}).name||u;
 const LN={moh_exp:"MOH License",balady_exp:"Balady License",dm_exp:"Civil Defense",pest_exp:"Pest Control Contract",security_exp:"Security Contract",waste_exp:"Waste Contract"};
 function licRows(b){return Object.keys(LN).map(k=>{const x=b[k];let cl,st;if(x){const d=daysTo(x);st=fmt(x);cl=d<0?(k==="waste_exp"?"mute":"bad"):d<=60?"warn":"ok";if(k==="security_exp"){st+=" · Auto-renewal";cl="ok"}}else{cl=k==="waste_exp"?"mute":"warn";st=k==="waste_exp"?"Not currently required":"Not on file"}return[LN[k],cl,st]}).concat([["Coding Certificate",b.coding==="Yes"?"ok":"warn",b.coding==="Yes"?"On file":"Not on file"]])}
 function licState(b){const r=licRows(b);return r.some(x=>x[1]==="bad")?["bad","Expired"]:r.some(x=>x[1]==="warn")?["warn","Needs attention"]:["ok","Compliant"]}
@@ -410,8 +543,8 @@ const PILL={pending:"mute",submitted:"info",accepted:"ok",returned:"bad"};
 
 /* ---------- icons ---------- */
 const I=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
-const ICON={home:I('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'),branches:I('<path d="M4 21V8l8-5 8 5v13"/><path d="M10 21v-6h4v6M12 8v4M10 10h4"/>'),pharmacists:I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'),tasks:I('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9l2 2 4-4M8 16h8"/>'),approvals:I('<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>'),users:I('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 3 2.6 3.5 5.2"/>'),folder:I('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),file:I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>'),training:I('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5M22 9v6"/>'),out:I('<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H4"/>')};
-function views(){const v=[["home","Overview"],["branches",isPh()?"My Branch":"Branches"]];if(!isPh())v.push(["pharmacists","Pharmacists"]);v.push(["tasks","Tasks"]);if(!isPh()||(S.D.trainees||[]).length)v.push(["training","Training"]);if(isAdmin())v.push(["approvals","Approvals"],["users","Users"]);return v}
+const ICON={home:I('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'),branches:I('<path d="M4 21V8l8-5 8 5v13"/><path d="M10 21v-6h4v6M12 8v4M10 10h4"/>'),pharmacists:I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'),tasks:I('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9l2 2 4-4M8 16h8"/>'),approvals:I('<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>'),users:I('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 3 2.6 3.5 5.2"/>'),folder:I('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),file:I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>'),scorecard:I('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),training:I('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5M22 9v6"/>'),out:I('<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H4"/>')};
+function views(){const v=[["home","Overview"],["branches",isPh()?"My Branch":"Branches"]];if(!isPh())v.push(["pharmacists","Pharmacists"]);v.push(["tasks","Tasks"]);if(!isPh())v.push(["scorecard","Scorecard"]);if(!isPh()||(S.D.trainees||[]).length)v.push(["training","Training"]);if(isAdmin())v.push(["approvals","Approvals"],["users","Users"]);return v}
 function route(){const h=location.hash.slice(1);return views().some(v=>v[0]===h)?h:"home"}
 
 /* ---------- shell ---------- */
@@ -421,9 +554,9 @@ function render(){
   if(!S.token){root.innerHTML=loginView();return}
   if(!S.D){root.innerHTML=`<div class="loading"><span class="spin"></span>Loading…</div>`;load().catch(e=>{toast(e.message,true)});return}
   if(S.D.me.mustChange){root.innerHTML=pwView(true);return}
-  const cur=route(),V={home:vHome,branches:vBranches,pharmacists:vPharm,tasks:vTasks,training:vTraining,approvals:vApprovals,users:vUsers};
+  const cur=route(),V={home:vHome,branches:vBranches,pharmacists:vPharm,tasks:vTasks,training:vTraining,scorecard:vScore,approvals:vApprovals,users:vUsers};
   const collapsed=ls.get("menu")==="closed";
-  const pendReq=isAdmin()?S.D.requests.filter(r=>r.status==="pending").length:0;
+  const pendReq=pendingCount();
   const myPend=isPh()?S.D.tasks.filter(t=>t.status==="open"&&itemsOf(t).some(i=>i.status==="pending"||i.status==="returned")).length:0;
   const reviewN=!isPh()?S.D.tasks.filter(t=>t.status==="open"&&canManage(t)).reduce((n,t)=>n+itemsOf(t).filter(i=>i.status==="submitted").length,0):0;
   if(hasPh()&&!S.askedProfile){S.askedProfile=true;const me=P(S.D.me.pharm_id);if(missingProfile(me)&&!S.D.requests.some(r=>r.status==="pending"))setTimeout(profileForm,300)}
@@ -435,14 +568,14 @@ function render(){
 function topbar(t,sub,extra=""){
   const c=ls.get("menu")==="closed";
   return`<div class="topbar"><div class="tb-left"><button class="menu-btn" data-act="menu" aria-label="Show or hide the menu" title="Menu">${I(c?'<path d="M4 6h16M4 12h16M4 18h16"/>':'<path d="M4 6h16M4 12h10M4 18h16"/><path d="M20 9l-3 3 3 3"/>')}</button><div><h2>${t}</h2>${sub?`<p>${sub}</p>`:""}</div></div>
-  <div class="tb-right">${extra}<button class="theme-btn" data-act="theme" aria-label="Toggle light and dark mode" title="Light / Dark">${isDark()?'<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>':'<svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>'}</button>
+  <div class="tb-right">${extra}${installBtn()}${langBtn()}<button class="theme-btn" data-act="theme" aria-label="Toggle light and dark mode" title="Light / Dark">${isDark()?'<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>':'<svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>'}</button>
   <div class="who"><span class="avatar">${esc((S.D.me.name||"?").trim()[0]||"?")}</span><div><div class="nm">${esc(S.D.me.name)}</div><div class="rl">${{admin:"Platform admin",leader:"Task leader",pharmacist:"Pharmacist"}[role()]}</div></div><button class="btn ghost sm" data-act="pw" title="Change password">Password</button><button class="btn ghost sm" data-act="signout" title="Sign out" aria-label="Sign out">${ICON.out.replace('<svg','<svg width="16" height="16"')}</button></div></div></div>`;
 }
 
 /* ---------- login & password ---------- */
 function loginView(){
   const off=!API||API.startsWith("__");
-  return`<div class="login"><form class="card" data-form="login"><div class="brandrow"><img src="${LOGO}" alt=""><div><b>Task Leaders</b><small>United Pharmacy · Jazan</small></div></div>
+  return`<div class="login"><div style="position:fixed;top:14px;inset-inline-end:14px">${langBtn()}</div><form class="card" data-form="login"><div class="brandrow"><img src="${LOGO}" alt=""><div><b>Task Leaders</b><small>United Pharmacy · Jazan</small></div></div>
   ${off?`<div class="demo">The platform is being connected. Sign-in opens once setup is finished.</div>`:""}
   <label class="fld">Username<input name="username" autocomplete="username" required autocapitalize="none" spellcheck="false"></label>
   <label class="fld">Password<input name="password" type="password" autocomplete="current-password" required></label>
@@ -462,7 +595,7 @@ function pwView(first){
 function donut(parts,center,sub){const tot=parts.reduce((a,p)=>a+p[1],0)||1;let a=0;const R=54,C=2*Math.PI*R;return`<svg class="donut" viewBox="0 0 140 140" style="direction:ltr"><circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--surface-2)" stroke-width="14"/>${parts.map(p=>{const l=p[1]/tot*C,s=`<circle cx="70" cy="70" r="${R}" fill="none" stroke="${p[2]}" stroke-width="14" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-a}" transform="rotate(-90 70 70)"/>`;a+=l;return s}).join("")}<text x="70" y="68" text-anchor="middle" font-size="26" fill="var(--ink)" font-weight="300">${center}</text><text x="70" y="88" text-anchor="middle" font-size="11" fill="var(--muted)">${sub}</text></svg>`}
 function legend(parts){return`<div class="legend">${parts.map(p=>`<span><i style="background:${p[2]}"></i>${p[0]}<b>${p[1]}</b></span>`).join("")}</div>`}
 function phLic(p){const st=d=>!d?"miss":daysTo(d)<0?"bad":daysTo(d)<=60?"warn":"ok";return[st(p.moh_exp),st(p.scfhs_exp)]}
-function myWork(){if(isPh()||!hasPh())return"";const me=P(S.D.me.pharm_id);return`<div class="ana"><div class="card c5"><h3>My licenses <span class="btns">${missingProfile(me)?`<button class="btn sm primary" data-act="profile">Complete my data</button>`:""}<button class="btn sm" data-act="req">Request an update</button></span></h3><dl class="kv"><dt>Branch</dt><dd>${me.current}${me.cover?` <span class="tag">Cover until ${fmt(me.cover.end)}</span>`:""}</dd><dt>MOH license</dt><dd>${esc(me.moh_no)||"—"}${me.moh_exp?" "+EXP(me.moh_exp):""}</dd><dt>SCFHS</dt><dd>${esc(me.scfhs_no)||"—"}${me.scfhs_exp?" "+EXP(me.scfhs_exp):""}</dd></dl></div><div class="card c7"><h3>My branch tasks <span class="sub">Branch ${me.current}</span></h3>${taskListPh(S.D.tasks.filter(t=>t.status==="open"))}</div>${myTraineesCard()}</div>`}
+function myWork(){if(isPh()||!hasPh())return"";const me=P(S.D.me.pharm_id);return`<div class="ana"><div class="card c5"><h3>My licenses <span class="btns">${missingProfile(me)?`<button class="btn sm primary" data-act="profile">Complete my data</button>`:""}<button class="btn sm primary" data-act="renew" data-k="pharmacist">Renew</button><button class="btn sm" data-act="req">Request an update</button></span></h3><dl class="kv"><dt>Branch</dt><dd>${me.current}${me.cover?` <span class="tag">Cover until ${fmt(me.cover.end)}</span>`:""}</dd><dt>MOH license</dt><dd>${esc(me.moh_no)||"—"}${me.moh_exp?" "+EXP(me.moh_exp):""}</dd><dt>SCFHS</dt><dd>${esc(me.scfhs_no)||"—"}${me.scfhs_exp?" "+EXP(me.scfhs_exp):""}</dd></dl>${renewList(myRenewals())}</div><div class="card c7"><h3>My branch tasks <span class="sub">Branch ${me.current}</span></h3>${taskListPh(S.D.tasks.filter(t=>t.status==="open"))}</div>${myLeaveCard("c12")}${myTraineesCard()}</div>`}
 function vHome(){
   if(isPh())return vHomePh();
   const D=S.D,open=D.tasks.filter(t=>t.status==="open"),items=open.flatMap(itemsOf);
@@ -487,6 +620,7 @@ function vHome(){
    <div class="card c5"><h3>${REGIONS.length>1?"Completion by region":"Overall completion"}</h3><div class="lb">${REGIONS.map(r=>`<div class="r"><span>${r}</span><div class="hb"><div class="tr"><i class="${r==="Jazan"?"jz":"nj"}" style="width:${reg(r)}%"></i></div></div><b>${reg(r)}%</b></div>`).join("")}</div>
      <h3 style="margin-top:18px">Temporary covers <span class="sub">${covers.length} active</span></h3><div class="rows">${covers.length?covers.map(p=>`<div class="row"><div class="grow"><div class="t">${esc(p.name)}</div><div class="s">${p.home_branch} → ${p.cover.to_branch} until ${fmt(p.cover.end)}</div></div></div>`).join(""):`<div class="s" style="color:var(--muted);font-size:13px">No active covers.</div>`}</div></div>
    ${trainingCard()}
+   ${scoreCard()}
    <div class="card c12"><h3>License alerts <span class="sub">expired or due within 60 days</span></h3><div class="late-list">${alerts.length?alerts.map(a=>`<span data-act="branch" data-code="${a.b.code}" style="cursor:pointer"><b>${a.b.code}</b>${a.x[0]} · ${a.x[2]}</span>`).join(""):`<span>All branch licenses are valid.</span>`}</div></div>
   </div>`;
 }
@@ -494,12 +628,12 @@ function vHomePh(){
   const D=S.D,me=P(D.me.pharm_id);
   if(!me)return topbar("Overview")+`<div class="card empty">Your account is not linked to a pharmacist record yet. Please contact the admin.</div>`;
   const b=B(me.current),mine=D.tasks.filter(t=>t.status==="open");
-  return topbar(`Welcome, ${esc(me.name.split(" ")[0])}`,`Branch ${me.current}${me.cover?` · covering until ${fmt(me.cover.end)} (home branch ${me.home_branch})`:""}`)+
-  `<div class="ana"><div class="card c6"><h3>My licenses <span class="btns">${missingProfile(me)?`<button class="btn sm primary" data-act="profile">Complete my data</button>`:""}<button class="btn sm" data-act="req">Request an update</button></span></h3>
+  return topbar(`Welcome, ${esc((LANG==="ar"&&me.name_ar?me.name_ar:me.name).split(" ")[0])}`,`Branch ${me.current}${me.cover?` · covering until ${fmt(me.cover.end)} (home branch ${me.home_branch})`:""}`)+
+  `<div class="ana"><div class="card c6"><h3>My licenses <span class="btns">${missingProfile(me)?`<button class="btn sm primary" data-act="profile">Complete my data</button>`:""}<button class="btn sm primary" data-act="renew" data-k="pharmacist">Renew</button><button class="btn sm" data-act="req">Request an update</button></span></h3>
    <dl class="kv"><dt>Name (Arabic)</dt><dd class="ar">${esc(me.name_ar)||"—"}</dd><dt>SAP number</dt><dd>${esc(me.sap)||"—"}</dd><dt>National ID / Iqama</dt><dd>${esc(me.national_id)||"—"}</dd><dt>Mobile</dt><dd>${esc(me.mobile)||"—"}</dd><dt>MOH license</dt><dd>${esc(me.moh_no)||"—"}</dd><dt>MOH expiry</dt><dd>${EXP(me.moh_exp)}</dd><dt>SCFHS registration</dt><dd>${esc(me.scfhs_no)||"—"}</dd><dt>SCFHS expiry</dt><dd>${EXP(me.scfhs_exp)}</dd></dl>
-   ${D.requests.filter(r=>r.status==="pending").length?`<p class="s" style="font-size:12px;color:var(--muted);margin:12px 0 0">${D.requests.filter(r=>r.status==="pending").length} update request(s) waiting for admin approval.</p>`:""}</div>
-   <div class="card c6"><h3>Branch ${b.code} licenses <button class="btn sm" data-act="branch" data-code="${b.code}">Branch files</button></h3><div class="rows">${licRows(b).map(x=>`<div class="row"><div class="grow t" style="font-size:14px">${x[0]}</div><span class="pill p-${x[1]}">${x[2]}</span></div>`).join("")}</div></div>
-   <div class="card c12"><h3>My tasks <a class="link" href="#tasks" style="font-size:13px">All tasks</a></h3>${taskListPh(mine)}</div>${myTraineesCard()}</div>`;
+   ${D.requests.filter(r=>r.status==="pending").length?`<p class="s" style="font-size:12px;color:var(--muted);margin:12px 0 0">${D.requests.filter(r=>r.status==="pending").length} update request(s) waiting for admin approval.</p>`:""}${renewList(myRenewals())}</div>
+   <div class="card c6"><h3>Branch ${b.code} licenses <span class="btns"><button class="btn sm primary" data-act="renew" data-k="branch" data-t="${b.code}">Renew</button><button class="btn sm" data-act="branch" data-code="${b.code}">Branch files</button></span></h3><div class="rows">${licRows(b).map(x=>`<div class="row"><div class="grow t" style="font-size:14px">${x[0]}</div><span class="pill p-${x[1]}">${x[2]}</span></div>`).join("")}</div></div>
+   <div class="card c12"><h3>My tasks <a class="link" href="#tasks" style="font-size:13px">All tasks</a></h3>${taskListPh(mine)}</div>${myLeaveCard("c12")}${myTraineesCard()}</div>`;
 }
 
 /* ---------- branches ---------- */
@@ -513,8 +647,8 @@ function openBranch(code,edit){
   const b=B(code),s=licState(b),ppl=here(code);
   drawer(`<div><span class="eyebrow">${esc(b.region)} · ${esc(b.city)}</span><h2 style="font-family:var(--display);font-size:30px;margin:4px 0 0">Branch ${b.code}</h2><span class="pill p-${s[0]}" style="margin-top:6px">${s[1]}</span></div>
   ${edit?branchForm(b):`<div class="card"><h3>Branch details ${isAdmin()?`<button class="btn sm" data-act="editBranch" data-code="${b.code}">Edit</button>`:""}</h3><dl class="kv"><dt>Municipality</dt><dd>${esc(b.municipality)||"—"}</dd><dt>Area</dt><dd>${b.area?esc(b.area)+" m²":"—"}</dd><dt>Phone</dt><dd>${esc(b.phone)||"—"}</dd><dt>Manager</dt><dd>${esc(b.manager)||"—"}</dd><dt>Working hours</dt><dd>${esc(b.hours)||"—"}</dd>${b.notes?`<dt>Notes</dt><dd>${esc(b.notes)}</dd>`:""}</dl></div>`}
-  <div class="card"><h3>Licenses &amp; contracts</h3><div class="rows">${licRows(b).map(x=>`<div class="row"><div class="grow t" style="font-size:14px">${x[0]}</div><span class="pill p-${x[1]}">${x[2]}</span></div>`).join("")}</div></div>
-  <div class="card"><h3>Pharmacists here now <span class="sub">${ppl.length}</span></h3><div class="rows">${ppl.length?ppl.map(p=>`<div class="row"><div class="grow"><div class="t">${esc(p.name)}</div>${p.name_ar?`<div class="ar">${esc(p.name_ar)}</div>`:""}</div>${p.cover?`<span class="tag">Cover until ${fmt(p.cover.end)}</span>`:""}${!isPh()?`<button class="btn sm" data-act="ph" data-id="${p.id}">Open</button>`:""}</div>`).join(""):`<div class="empty">No pharmacists assigned.</div>`}</div></div>
+  <div class="card"><h3>Licenses &amp; contracts ${canRenewBranch(b.code)?`<button class="btn sm primary" data-act="renew" data-k="branch" data-t="${b.code}">Renew a license</button>`:""}</h3><div class="rows">${licRows(b).map(x=>`<div class="row"><div class="grow t" style="font-size:14px">${x[0]}</div><span class="pill p-${x[1]}">${x[2]}</span></div>`).join("")}</div></div>
+  <div class="card"><h3>Pharmacists here now <span class="sub">${ppl.length}</span></h3><div class="rows">${ppl.length?ppl.map(p=>`<div class="row"><div class="grow"><div class="t">${esc(p.name)}</div>${p.name_ar?`<div class="ar">${esc(p.name_ar)}</div>`:""}</div>${p.cover?`<span class="tag">Cover until ${fmt(p.cover.end)}</span>`:""}${leaveTag(p)}${!isPh()?`<button class="btn sm" data-act="ph" data-id="${p.id}">Open</button>`:""}</div>`).join(""):`<div class="empty">No pharmacists assigned.</div>`}</div></div>
   <div id="drv"><div class="card"><h3>Branch files on Drive</h3><div class="loading" style="min-height:80px"><span class="spin"></span>Loading folders…</div></div></div>`);
   loadDrive(code);
 }
@@ -544,7 +678,7 @@ function branchForm(b){
 function vPharm(){
   const list=S.D.pharmacists.filter(p=>p.active!=="FALSE"&&(regionF==="All"||B(p.current).region===regionF)&&(!q||[p.name,p.name_ar,p.sap,p.email,p.current].join(" ").toLowerCase().includes(q.toLowerCase()))).sort((x,y)=>x.current-y.current||x.name.localeCompare(y.name));
   return topbar("Pharmacists",`${list.length} shown · location includes active covers`,isAdmin()?`<button class="btn primary" data-act="newPh">Add pharmacist</button>`:"")+filters(true,"Search by name, SAP, email or branch…")+
-  `<div class="tbl-wrap"><table><thead><tr><th>Name</th><th>SAP</th><th>Branch now</th><th>Region</th><th>MOH License</th><th>MOH Expiry</th><th>SCFHS Registration</th><th>SCFHS Expiry</th><th></th></tr></thead><tbody>${list.map(p=>`<tr><td><b>${esc(p.name)}</b>${p.name_ar?`<div class="ar">${esc(p.name_ar)}</div>`:""}<div style="font-size:12px;color:var(--muted)">${esc(p.email)}</div></td><td class="num">${esc(p.sap)||"—"}</td><td class="num"><a class="link" href="#" data-act="branch" data-code="${p.current}">${p.current}</a>${p.cover?`<div><span class="tag">Cover until ${fmt(p.cover.end)} · home ${p.home_branch}</span></div>`:""}${p.also?`<div style="font-size:12px;color:var(--muted)">Also ${esc(p.also)}</div>`:""}</td><td>${esc(B(p.current).region)}</td><td class="num">${esc(p.moh_no)||"—"}</td><td>${EXP(p.moh_exp)}</td><td class="num">${esc(p.scfhs_no)||"—"}</td><td>${EXP(p.scfhs_exp)}</td><td><button class="btn sm" data-act="ph" data-id="${p.id}">${isAdmin()?"Manage":"Open"}</button></td></tr>`).join("")}</tbody></table></div>`;
+  `<div class="tbl-wrap"><table><thead><tr><th>Name</th><th>SAP</th><th>Branch now</th><th>Region</th><th>MOH License</th><th>MOH Expiry</th><th>SCFHS Registration</th><th>SCFHS Expiry</th><th></th></tr></thead><tbody>${list.map(p=>`<tr><td><b>${esc(p.name)}</b>${p.name_ar?`<div class="ar">${esc(p.name_ar)}</div>`:""}<div style="font-size:12px;color:var(--muted)">${esc(p.email)}</div></td><td class="num">${esc(p.sap)||"—"}</td><td class="num"><a class="link" href="#" data-act="branch" data-code="${p.current}">${p.current}</a>${p.cover?`<div><span class="tag">Cover until ${fmt(p.cover.end)} · home ${p.home_branch}</span></div>`:""}${leaveTag(p)?`<div>${leaveTag(p)}</div>`:""}${p.also?`<div style="font-size:12px;color:var(--muted)">Also ${esc(p.also)}</div>`:""}</td><td>${esc(B(p.current).region)}</td><td class="num">${esc(p.moh_no)||"—"}</td><td>${EXP(p.moh_exp)}</td><td class="num">${esc(p.scfhs_no)||"—"}</td><td>${EXP(p.scfhs_exp)}</td><td><button class="btn sm" data-act="ph" data-id="${p.id}">${isAdmin()?"Manage":"Open"}</button></td></tr>`).join("")}</tbody></table></div>`;
 }
 function openPh(id,mode){
   const p=id?P(id):{id:"",name:"",home_branch:"",active:"TRUE"},hist=S.D.moves.filter(m=>m.pharm_id===String(id)).sort((a,b)=>b.at.localeCompare(a.at));
@@ -566,6 +700,7 @@ function openPh(id,mode){
     <div class="btns"><button class="btn primary">Save</button><button type="button" class="btn ghost" data-act="ph" data-id="${p.id}">Cancel</button></div></div></form>`;
   else body=`<div class="card"><h3>Details ${isAdmin()?`<span class="btns"><button class="btn sm" data-act="phEdit" data-id="${p.id}">Edit</button><button class="btn sm primary" data-act="phMove" data-id="${p.id}">Move / cover</button></span>`:""}</h3><dl class="kv"><dt>Arabic name</dt><dd class="ar">${esc(p.name_ar)||"—"}</dd><dt>SAP</dt><dd>${esc(p.sap)||"—"}</dd><dt>Email</dt><dd>${esc(p.email)||"—"}</dd><dt>Mobile</dt><dd>${p.mobile?`<a class="link" href="tel:${esc(p.mobile)}">${esc(p.mobile)}</a>`:"—"}</dd>${isAdmin()?`<dt>National ID</dt><dd>${esc(p.national_id)||"—"}</dd>`:""}<dt>Home branch</dt><dd>${p.home_branch}</dd><dt>Now at</dt><dd>${p.current}${p.cover?` <span class="tag">Cover until ${fmt(p.cover.end)}</span>`:""}</dd>${p.also?`<dt>Also at</dt><dd>${esc(p.also)}</dd>`:""}<dt>MOH license</dt><dd>${esc(p.moh_no)||"—"}${p.moh_exp?" "+EXP(p.moh_exp):""}</dd><dt>SCFHS</dt><dd>${esc(p.scfhs_no)||"—"}${p.scfhs_exp?" "+EXP(p.scfhs_exp):""}</dd></dl>
     ${p.cover&&isAdmin()?`<div class="btns" style="margin-top:12px"><button class="btn bad sm" data-act="endCover" data-id="${p.cover.id}">End cover today</button></div>`:""}</div>
+    ${v5()&&!isPh()?`<div class="card"><h3>Leave</h3>${leaveRows(S.D.leaves.filter(l=>l.pharm_id===p.id&&l.status!=="cancelled").sort((a,b)=>b.id-a.id),true)}</div>`:""}
     <div class="card"><h3>Movement history</h3><div class="rows">${hist.length?hist.map(m=>`<div class="row"><div class="grow"><div class="t">${m.kind==="cover"?"Cover":"Transfer"} ${m.from_branch} → ${m.to_branch}</div><div class="s">${fmt(m.start)}${m.end?" – "+fmt(m.end):""} · by ${esc(m.by)}${m.note?" · "+esc(m.note):""}</div></div><span class="pill p-${m.status==="active"?"info":"mute"}">${m.status}</span></div>`).join(""):`<div class="empty">No moves recorded yet.</div>`}</div></div>`;
   drawer(`<div><span class="eyebrow">Pharmacist</span><h2 style="font-family:var(--display);font-size:26px;margin:4px 0 0">${id?esc(p.name):"New pharmacist"}</h2></div>`+body);
 }
@@ -665,8 +800,8 @@ function cellBox(id,b){
 const FL={national_id:"National ID / Iqama",mobile:"Mobile number",moh_no:"MOH license number",moh_exp:"MOH license expiry",scfhs_no:"SCFHS registration",scfhs_exp:"SCFHS expiry",name_ar:"Arabic name",sap:"SAP number"};
 function vApprovals(){
   const pend=S.D.requests.filter(r=>r.status==="pending"),done=S.D.requests.filter(r=>r.status!=="pending").sort((a,b)=>b.id-a.id).slice(0,20);
-  return topbar("Approvals",`${pend.length} waiting · updates requested by pharmacists`,pend.length>1?`<button class="btn primary" data-act="approveAll">Approve all (${pend.length})</button>`:"")+
-  `<div class="tiles" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">${pend.map(r=>`<div class="card"><h3>${esc((P(r.pharm_id)||{}).name||r.pharm_id)} <span class="sub">${esc(r.at)}</span></h3><div class="s" style="font-size:13px;color:var(--muted)">${FL[r.field]||esc(r.field)}${r.note?" · "+esc(r.note):""}</div><div class="diff"><div class="old"><small>Current</small>${esc(r.old_value)||"—"}</div><div class="new"><small>Requested</small>${esc(r.new_value)}</div></div><div class="btns" style="margin-top:12px"><button class="btn ok sm" data-act="decide" data-id="${r.id}" data-ok="1">Approve</button><button class="btn bad sm" data-act="decide" data-id="${r.id}">Reject</button></div></div>`).join("")||`<div class="card empty">Nothing waiting for approval.</div>`}</div>
+  return topbar("Approvals",`${pendingCount()} waiting · data updates, license renewals and leave`,pend.length>1?`<button class="btn primary" data-act="approveAll">Approve all (${pend.length})</button>`:"")+
+  (pend.length||!v5()?"":`<h3 style="margin:4px 0 10px;font-family:var(--display)">Data updates</h3>`)+`<div class="tiles" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">${pend.map(r=>`<div class="card"><h3>${esc((P(r.pharm_id)||{}).name||r.pharm_id)} <span class="sub">${esc(r.at)}</span></h3><div class="s" style="font-size:13px;color:var(--muted)">${FL[r.field]||esc(r.field)}${r.note?" · "+esc(r.note):""}</div><div class="diff"><div class="old"><small>Current</small>${esc(r.old_value)||"—"}</div><div class="new"><small>Requested</small>${esc(r.new_value)}</div></div><div class="btns" style="margin-top:12px"><button class="btn ok sm" data-act="decide" data-id="${r.id}" data-ok="1">Approve</button><button class="btn bad sm" data-act="decide" data-id="${r.id}">Reject</button></div></div>`).join("")||(v5()?"":`<div class="card empty">Nothing waiting for approval.</div>`)}</div>${approvalsV5()}
   ${done.length?`<div class="card"><h3>Recent decisions</h3><div class="rows">${done.map(r=>`<div class="row"><div class="grow"><div class="t">${esc((P(r.pharm_id)||{}).name||r.pharm_id)} · ${FL[r.field]||esc(r.field)}</div><div class="s">${esc(r.old_value)||"—"} → ${esc(r.new_value)} · ${esc(r.decided_at)}</div></div><span class="pill p-${r.status==="approved"?"ok":"bad"}">${r.status}</span></div>`).join("")}</div></div>`:""}`;
 }
 
@@ -848,6 +983,103 @@ async function examSend(auto){if(!EX||EX.sending)return;const ans=examDraft();if
   EX.sending=true;const b=document.querySelector('[data-form="examSubmit"] button.primary');if(b){b.disabled=true;b.textContent="Sending…"}
   try{await api("examSubmit",{code:EX.code,answers:ans});ls.set("tl_exam_"+EX.code,null);EX.done=true;clearInterval(EX.timer);document.getElementById("root").innerHTML=examView()}catch(e){toast(e.message,true);EX.sending=false;if(b){b.disabled=false;b.textContent="Submit answers"}}}
 
+/* ---------- renewals, leave, scorecard (api 5) ---------- */
+const v5=()=>!!S.D.hasV5;
+const needV5=()=>{toast("This opens after the next platform update.",true);return false};
+const RB={moh_exp:"MOH License",balady_exp:"Balady License",dm_exp:"Civil Defense",pest_exp:"Pest Control Contract",security_exp:"Security Contract",waste_exp:"Waste Contract"};
+const RP={moh_exp:"MOH practice license",scfhs_exp:"SCFHS registration"};
+const LT={annual:"Annual leave",sick:"Sick leave",emergency:"Emergency leave",other:"Other"};
+const RST={pending:["info","Waiting for approval"],approved:["ok","Approved"],rejected:["bad","Not approved"],replaced:["mute","Replaced"],cancelled:["mute","Cancelled"]};
+const canRenewBranch=c=>staff()||myBr().includes(String(c));
+const renewTitle=x=>x.kind==="branch"?`${RB[x.field]||x.field} · Branch ${x.target}`:`${RP[x.field]||x.field} · ${esc((P(x.target)||{}).name||"")}`;
+const overlap=(a1,a2,b1,b2)=>!(a2<b1||a1>b2);
+const onLeave=(pid,day)=>{day=day||S.D.today;return(S.D.leaves||[]).find(l=>l.pharm_id===String(pid)&&l.status==="approved"&&l.start<=day&&l.end>=day)};
+const leaveTag=p=>{const l=onLeave(p.id);return l?`<span class="tag" style="background:var(--warn-bg);color:var(--warn)">On leave until ${fmt(l.end)}</span>`:""};
+function pendingCount(){return isAdmin()?S.D.requests.filter(r=>r.status==="pending").length+S.D.renewals.filter(r=>r.status==="pending").length+S.D.leaves.filter(r=>r.status==="pending").length:0}
+
+function renewForm(kind,target,field){
+  if(!v5())return needV5();
+  const types=kind==="branch"?RB:RP;
+  drawer(`<form class="card" data-form="renew" data-kind="${kind}" data-target="${esc(target||"")}"><h3>${kind==="branch"?`Renew a license · Branch ${esc(target)}`:"Renew my license"}</h3><div style="display:flex;flex-direction:column;gap:12px">
+  <label class="fld">License<select name="field" required>${Object.entries(types).map(([k,l])=>`<option value="${k}" ${field===k?"selected":""}>${l}</option>`).join("")}</select></label>
+  <div class="frow"><label class="fld">${kind==="branch"?"License or contract number (optional)":"New license number"}<input name="new_no" ${kind==="branch"?"":"required"}></label><label class="fld">New expiry date<input name="new_exp" type="date" required min="${S.D.today}"></label></div>
+  <label class="fld">Renewed license (PDF or photo)<input name="file" type="file" accept="image/*,application/pdf" required></label>
+  <label class="fld">Note (optional)<input name="note"></label>
+  <p style="margin:0;font-size:12px;color:var(--muted)">${kind==="branch"?"After the admin approves, the file is saved in the branch licenses folder on Drive with the standard name, and the new expiry shows on the platform.":"After the admin approves, your new license number and expiry show on the platform."}</p>
+  <div class="btns"><button class="btn primary">Send for approval</button><button type="button" class="btn ghost" data-act="close">Cancel</button></div></div></form>`)}
+function renewList(list){if(!list.length)return"";return`<div class="rows" style="margin-top:10px">${list.map(x=>`<div class="row"><div class="grow"><div class="t" style="font-size:13px">${renewTitle(x)}</div><div class="s">New expiry ${fmt(x.new_exp)} · sent ${esc(x.at)}${x.status==="rejected"&&x.note?` · ${esc(x.note)}`:""}</div></div><span class="pill p-${RST[x.status][0]}">${RST[x.status][1]}</span></div>`).join("")}</div>`}
+const myRenewals=()=>S.D.renewals.filter(x=>x.by===S.D.me.username&&(x.status==="pending"||(x.status!=="replaced"&&daysTo(String(x.decided_at||x.at).slice(0,10))>=-14))).sort((a,b)=>b.id-a.id).slice(0,5);
+
+function leaveForm(){
+  if(!v5())return needV5();
+  drawer(`<form class="card" data-form="leave"><h3>Request leave</h3><div style="display:flex;flex-direction:column;gap:12px">
+  <label class="fld">Type<select name="type">${Object.entries(LT).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select></label>
+  <div class="frow"><label class="fld">From<input type="date" name="start" required min="${S.D.today}"></label><label class="fld">To<input type="date" name="end" required min="${S.D.today}"></label></div>
+  <label class="fld">Note (optional)<input name="note" placeholder="e.g. travel, medical appointment"></label>
+  <p style="margin:0;font-size:12px;color:var(--muted)">The admin approves the leave and arranges a cover for your branch.</p>
+  <div class="btns"><button class="btn primary">Send request</button><button type="button" class="btn ghost" data-act="close">Cancel</button></div></div></form>`)}
+const days=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5)+1;
+function leaveRows(list,mine){if(!list.length)return`<div class="empty">No leave requests yet.</div>`;return`<div class="rows">${list.map(l=>{const c=l.cover_pharm_id&&P(l.cover_pharm_id);return`<div class="row"><div class="grow"><div class="t" style="font-size:14px">${mine?"":esc((P(l.pharm_id)||{}).name||"")+" · "}${LT[l.type]||esc(l.type)} · ${days(l.start,l.end)} days</div><div class="s">${fmt(l.start)} – ${fmt(l.end)} · Branch ${esc(l.branch)}${c?` · Cover: ${esc(c.name)}`:""}${l.decision_note?` · ${esc(l.decision_note)}`:""}</div></div><span class="pill p-${RST[l.status][0]}">${RST[l.status][1]}</span>${mine&&l.status==="pending"?`<button class="btn sm ghost" data-act="cancelLeave" data-id="${l.id}">Cancel</button>`:""}</div>`}).join("")}</div>`}
+function myLeaveCard(cls){if(!hasPh())return"";const mine=S.D.leaves.filter(l=>l.pharm_id===S.D.me.pharm_id&&l.status!=="cancelled").sort((a,b)=>b.id-a.id).slice(0,4);
+  return`<div class="card ${cls||"c6"}"><h3>My leave <button class="btn sm" data-act="leave">Request leave</button></h3>${v5()?leaveRows(mine,true):`<div class="empty">Leave requests open after the next platform update.</div>`}</div>`}
+
+/* cover suggestions: who can cover a branch for the leave dates */
+function suggestCovers(l){const br=B(l.branch);
+  return S.D.pharmacists.filter(p=>p.active!=="FALSE"&&p.id!==l.pharm_id&&p.current!==String(l.branch)).map(p=>{
+    const busyLeave=S.D.leaves.some(x=>x.pharm_id===p.id&&x.status==="approved"&&overlap(x.start,x.end,l.start,l.end));
+    const busyCover=S.D.moves.some(m=>m.pharm_id===p.id&&m.kind==="cover"&&m.status==="active"&&overlap(m.start,m.end||"9999",l.start,l.end));
+    if(busyLeave||busyCover)return null;
+    const also=String(p.also||"").split(",").map(s=>s.trim()).includes(String(l.branch));
+    const city=B(p.current).city&&B(p.current).city===br.city;
+    const spare=here(p.current).filter(x=>!onLeave(x.id,l.start)).length>=2;
+    const score=(also?4:0)+(city?2:0)+(spare?1:0);
+    const why=[also?"Already works at this branch":"",city?`Same city (${esc(br.city)})`:"",spare?`Branch ${p.current} keeps another pharmacist`:`Only pharmacist at ${p.current}`].filter(Boolean).join(" · ");
+    return{p,score,why}}).filter(Boolean).sort((a,b)=>b.score-a.score||a.p.name.localeCompare(b.p.name))}
+
+function approvalsV5(){
+  if(!v5())return"";
+  const ren=S.D.renewals.filter(x=>x.status==="pending").sort((a,b)=>a.id-b.id),lv=S.D.leaves.filter(x=>x.status==="pending").sort((a,b)=>a.start.localeCompare(b.start));
+  const cur=x=>{if(x.kind==="branch")return B(x.target)[x.field];const p=P(x.target)||{};return p[x.field]};
+  const curNo=x=>x.kind==="branch"?"":((P(x.target)||{})[x.field==="moh_exp"?"moh_no":"scfhs_no"]||"");
+  return`<h3 style="margin:22px 0 10px;font-family:var(--display)">License renewals <span class="sub" style="margin-left:8px">${ren.length} waiting</span></h3>
+  <div class="tiles" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">${ren.map(x=>`<div class="card"><h3 style="font-size:15px">${renewTitle(x)}</h3><div class="s" style="font-size:12px;color:var(--muted)">Sent by ${esc(userName(x.by))} · ${esc(x.at)}${x.note?" · "+esc(x.note):""}</div>
+   <div class="diff"><div class="old"><small>Current expiry</small>${cur(x)?fmt(cur(x)):"—"}${curNo(x)?`<br><span style="font-size:12px">${esc(curNo(x))}</span>`:""}</div><div class="new"><small>New expiry</small>${fmt(x.new_exp)}${x.new_no?`<br><span style="font-size:12px">${esc(x.new_no)}</span>`:""}</div></div>
+   <div class="btns" style="margin-top:12px"><a class="btn sm" href="${esc(x.file_url)}" target="_blank" rel="noopener">View file</a><button class="btn ok sm" data-act="decRenew" data-id="${x.id}" data-ok="1">Approve</button><button class="btn bad sm" data-act="decRenew" data-id="${x.id}">Return</button></div></div>`).join("")||`<div class="card empty">No renewals waiting.</div>`}</div>
+  <h3 style="margin:22px 0 10px;font-family:var(--display)">Leave requests <span class="sub" style="margin-left:8px">${lv.length} waiting</span></h3>
+  <div class="tiles" style="grid-template-columns:repeat(auto-fill,minmax(340px,1fr))">${lv.map(l=>{const p=P(l.pharm_id)||{},sug=suggestCovers(l),others=here(l.branch).filter(x=>x.id!==l.pharm_id&&!onLeave(x.id,l.start));return`<form class="card" data-form="decLeave" data-id="${l.id}"><h3 style="font-size:15px">${esc(p.name||l.pharm_id)} <span class="sub">${esc(l.at)}</span></h3>
+   <div class="s" style="font-size:13px">${LT[l.type]||esc(l.type)} · <b>${fmt(l.start)} – ${fmt(l.end)}</b> (${days(l.start,l.end)} days) · Branch ${esc(l.branch)}${l.note?`<br><span style="color:var(--muted)">${esc(l.note)}</span>`:""}</div>
+   <div class="s" style="font-size:12px;color:var(--muted);margin-top:6px">${others.length?`Also at branch ${esc(l.branch)}: ${others.map(x=>esc(x.name.split(" ")[0])).join(", ")}`:`No other pharmacist at branch ${esc(l.branch)} for these dates`}</div>
+   <label class="fld" style="margin-top:10px">Cover pharmacist<select name="cover"><option value="">No cover needed</option>${sug.map((s,i)=>`<option value="${s.p.id}" ${i===0&&!others.length?"selected":""}>${esc(s.p.name)} · ${s.p.current}${i<3?" ★":""}</option>`).join("")}</select></label>
+   ${sug.length?`<div style="font-size:12px;color:var(--muted);margin-top:6px"><b>Suggested:</b> ${sug.slice(0,3).map(s=>`${esc(s.p.name.split(" ").slice(0,2).join(" "))} (${s.why})`).join("<br>")}</div>`:""}
+   <label class="fld" style="margin-top:10px">Note (optional)<input name="note"></label>
+   <div class="btns" style="margin-top:12px"><button class="btn ok sm" name="s" value="1">Approve</button><button class="btn bad sm" name="s" value="">Reject</button></div></form>`}).join("")||`<div class="card empty">No leave requests waiting.</div>`}</div>`}
+
+/* scorecard: on-time delivery per branch and per task leader */
+function doneAt(t,i){if(i.status!=="submitted"&&i.status!=="accepted")return"";const a=ANS(i);return String(i.submitted_at||(a&&a._at)||i.at||"").slice(0,10)}
+function scoreRows(){const today=S.D.today;
+  return S.D.branches.map(b=>{let n=0,done=0,onTime=0,late=0,elig=0;
+    S.D.tasks.forEach(t=>itemsOf(t).filter(i=>i.branch===b.code).forEach(i=>{n++;const d=doneAt(t,i);if(d)done++;
+      if(t.due){if(d){elig++;if(d<=t.due)onTime++}else if(t.due<today){elig++;if(t.status==="open")late++}}}));
+    return{b,n,done,onTime,elig,late,rate:elig?Math.round(onTime/elig*100):null}}).sort((x,y)=>(y.rate??-1)-(x.rate??-1)||y.done-x.done||x.late-y.late)}
+function leaderRows(){const by={};S.D.tasks.forEach(t=>{const k=t.leader,o=by[k]||(by[k]={u:k,tasks:0,open:0,items:0,acc:0,review:0});o.tasks++;if(t.status==="open")o.open++;itemsOf(t).forEach(i=>{o.items++;if(i.status==="accepted")o.acc++;if(i.status==="submitted"&&t.status==="open")o.review++})});return Object.values(by).sort((a,b)=>b.tasks-a.tasks)}
+const rateCls=r=>r==null?"mute":r>=85?"ok":r>=60?"warn":"bad";
+function vScore(){const rows=scoreRows(),ld=leaderRows(),ranked=rows.filter(r=>r.rate!=null);
+  return topbar("Scorecard","On-time task delivery by branch and by task leader")+
+  `<div class="demo">On time = the branch submitted before or on the due date. Tasks without a due date count in Completed only.</div>
+  <div class="tbl-wrap"><table><thead><tr><th>Rank</th><th>Branch</th><th>City</th><th>Tasks</th><th>Completed</th><th>On time</th><th>Overdue now</th><th>On-time rate</th></tr></thead><tbody>${rows.map(r=>{const k=ranked.indexOf(r);return`<tr><td class="num"><b>${k>=0?k+1:"—"}</b></td><td class="num"><a class="link" href="#" data-act="branch" data-code="${r.b.code}">${r.b.code}</a></td><td>${esc(r.b.city)}</td><td class="num">${r.n}</td><td class="num">${r.done}</td><td class="num">${r.onTime}/${r.elig}</td><td class="num">${r.late?`<b style="color:var(--bad)">${r.late}</b>`:"0"}</td><td>${r.rate==null?`<span style="color:var(--muted)">No due tasks yet</span>`:`<div class="prog" style="min-width:140px"><div class="bar"><i style="width:${r.rate}%"></i></div><span class="pill p-${rateCls(r.rate)}">${r.rate}%</span></div>`}</td></tr>`}).join("")}</tbody></table></div>
+  <div class="card" style="margin-top:16px"><h3>Task leaders</h3><div class="tbl-wrap"><table><thead><tr><th>Task leader</th><th>Tasks</th><th>Open</th><th>Branch responses accepted</th><th>Waiting for review</th></tr></thead><tbody>${ld.map(o=>`<tr><td><b>${esc(userName(o.u))}</b></td><td class="num">${o.tasks}</td><td class="num">${o.open}</td><td class="num">${o.acc}/${o.items} (${o.items?Math.round(o.acc/o.items*100):0}%)</td><td class="num">${o.review?`<b style="color:var(--info)">${o.review}</b>`:"0"}</td></tr>`).join("")||`<tr><td colspan="5" class="empty">No tasks yet.</td></tr>`}</tbody></table></div></div>`}
+function scoreCard(){const r=scoreRows().filter(x=>x.rate!=null);if(!r.length)return"";const top=r.slice(0,3),low=r.slice(-3).reverse().filter(x=>!top.includes(x));
+  const li=x=>`<div class="row"><div class="grow"><div class="t">Branch ${x.b.code} <span class="s">· ${esc(x.b.city)}</span></div><div class="s">${x.onTime}/${x.elig} on time${x.late?` · ${x.late} overdue`:""}</div></div><span class="pill p-${rateCls(x.rate)}">${x.rate}%</span></div>`;
+  return`<div class="card c12"><h3>Branch ranking <a class="link" href="#scorecard" style="font-size:13px">Full scorecard</a></h3><div class="frow" style="gap:20px"><div><div class="s" style="font-size:12px;color:var(--muted);margin-bottom:4px">Best on-time delivery</div><div class="rows">${top.map(li).join("")}</div></div><div><div class="s" style="font-size:12px;color:var(--muted);margin-bottom:4px">Needs follow-up</div><div class="rows">${low.map(li).join("")||`<div class="empty">—</div>`}</div></div></div></div>`}
+
+/* install as an app */
+let INSTALL=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();INSTALL=e;if(S.D)render()});
+const isStandalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
+function installBtn(){if(isStandalone()||(!INSTALL&&!isIOS()))return"";return`<button class="btn sm" data-act="install" title="Install on this device">${I('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>')}<span class="hide-sm">Install app</span></button>`}
+if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+
 /* ---------- drawer ---------- */
 function drawer(html){document.getElementById("layer").innerHTML=`<div class="scrim" data-act="close"></div><aside class="drawer" role="dialog" aria-modal="true"><button class="btn ghost x" data-act="close">Close</button>${html}</aside>`;document.body.style.overflow="hidden"}
 function closeDrawer(){document.getElementById("layer").innerHTML="";document.body.style.overflow=""}
@@ -856,6 +1088,7 @@ function mark(kind,id){const l=document.getElementById("layer");l.dataset.kind=k
 
 /* ---------- events ---------- */
 const A={
+  lang(){LANG=LANG==="ar"?"en":"ar";ls.set("lang",LANG);applyLang();closeDrawer();render()},
   menu(){ls.set("menu",ls.get("menu")==="closed"?"open":"closed");render()},
   theme(){const t=isDark()?"light":"dark";document.documentElement.dataset.theme=t;ls.set("theme",t);render()},
   signout(){signOut()},
@@ -906,6 +1139,11 @@ const A={
   attempt(d){openAttempt(d.id)},
   copyExam(d){const t=`Placement test: ${examLink(d.c)}\nCode: ${d.c}`;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Link and code copied"),()=>prompt("Copy this message:",t))},
   cancelExam(d,b){if(!confirm("Cancel this test code?"))return;act(b,()=>api("cancelExam",{id:d.id}),"Test code cancelled").then(redrawDrawer)},
+  renew(d){renewForm(d.k,d.t,d.f)},
+  leave(){leaveForm()},
+  cancelLeave(d,b){if(!confirm("Cancel this leave request?"))return;act(b,()=>api("cancelLeave",{id:d.id}),"Leave request cancelled")},
+  decRenew(d,b){let note="";if(!d.ok){note=prompt("Why is it returned? The pharmacist sees this note.","");if(note===null)return}act(b,()=>api("decideRenewal",{id:d.id,approve:!!d.ok,note}),d.ok?"Approved: expiry updated and file saved":"Returned to the pharmacist")},
+  install(){if(INSTALL){INSTALL.prompt();INSTALL.userChoice.finally(()=>{INSTALL=null;render()})}else alert("On iPhone: tap the Share button in Safari, then \"Add to Home Screen\".")},
   resetPw(d,b){if(!confirm(`Create a new temporary password for ${d.u}?`))return;act(b,()=>api("resetPassword",{username:d.u}),r=>`New temporary password for ${r.username}: ${r.temp}`)}
 };
 document.addEventListener("click",e=>{const a=e.target.closest("[data-act]");if(!a||!A[a.dataset.act])return;if(a.tagName==="A"&&a.dataset.act!=="menu")e.preventDefault();A[a.dataset.act](a.dataset,a)});
@@ -945,6 +1183,9 @@ document.addEventListener("submit",async e=>{
   if(k==="activate"){const r=await act(btn,()=>api("activateTrainee",{id:f.dataset.id,branch:v.branch,force:!!v.force}),x=>x.username?`Activated. Login ${x.username} · temporary password ${x.temp}`:"Activated. Add a work email to create the login.");if(r){openTrainee(f.dataset.id);if(r.username)setTimeout(()=>alert(`Login created for the new pharmacist:\n\nUsername: ${r.username}\nTemporary password: ${r.temp}\n\nIt also shows on the Users page until they set their own.`),200)}return}
   if(k==="test"){const r=await act(btn,()=>api("saveTest",{test:{id:f.dataset.id||null,title:v.title,details:v.details,minutes:v.minutes,pass_mark:v.pass_mark,questions:readTq(),active:v.active===undefined?undefined:!!v.active}}),"Test saved");if(r){trF="tests";closeDrawer();render()}return}
   if(k==="grade"){const grades={};[...f.querySelectorAll("input[type=number]")].forEach(i=>grades[i.name]=i.value);const r=await act(btn,()=>api("gradeExam",{id:f.dataset.id,grades}),x=>x.score_pct?`Graded: ${x.score_pct}%`:"Grades saved. Some answers still need points.");if(r)openAttempt(f.dataset.id);return}
+  if(k==="renew"){btn.disabled=true;try{const fl=f.elements.file.files[0];if(!fl)throw new Error("Attach the renewed license");btn.textContent="Uploading…";const file=await fileB64(fl);await api("submitRenewal",{kind:f.dataset.kind,target:f.dataset.target,field:v.field,new_no:v.new_no,new_exp:v.new_exp,note:v.note,file});closeDrawer();await load();toast("Sent. The admin will review the renewal.")}catch(x){toast(x.message,true);btn.disabled=false;btn.textContent="Send for approval"}return}
+  if(k==="leave"){if(v.end<v.start){toast("The end date is before the start date",true);return}const r=await act(btn,()=>api("requestLeave",{type:v.type,start:v.start,end:v.end,note:v.note}),"Leave request sent to the admin");if(r)closeDrawer();return}
+  if(k==="decLeave"){const ok=btn.value==="1";if(!ok&&!v.note){toast("Add a note with the reason",true);return}await act(btn,()=>api("decideLeave",{id:f.dataset.id,approve:ok,cover_pharm_id:ok?v.cover:"",note:v.note}),ok?(v.cover?"Leave approved and cover saved":"Leave approved"):"Leave rejected");return}
   if(k==="user"){const r=await act(btn,()=>api("saveUser",{username:v.username,display_name:v.display_name,role:v.role,pharm_id:v.pharm_id,active:v.active===undefined?undefined:!!v.active}),x=>x.temp?`User created. Temporary password: ${x.temp}`:"User saved");if(r)closeDrawer();return}
 });
 render();
