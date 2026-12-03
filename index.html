@@ -344,6 +344,11 @@ td .btns{flex-wrap:nowrap}
 .ans{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:6px 14px;font-size:13px;margin-top:8px}
 .ans dt{color:var(--muted)} .ans dd{margin:0;font-weight:500;word-break:break-word}
 .yn{display:flex;gap:8px}.yn label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:30px;padding:6px 14px;font-weight:600;color:var(--ink);cursor:pointer}
+.tq .tch label{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:center;white-space:normal}
+.tq .tch input[type=radio]{width:auto;margin:0}
+.tq .tf{grid-column:1/-1}
+.skill{display:flex;gap:12px;align-items:center}
+.skill input{width:18px;height:18px;flex:none;accent-color:var(--teal)}
 </style>
 </head>
 <body>
@@ -370,7 +375,7 @@ async function api(action,p={}){
   if(!j.ok){if(j.error==="AUTH"){signOut(true);throw new Error("Your session ended. Please sign in again.")}throw new Error(j.error)}
   return j.data;
 }
-async function load(){S.D=await api("data");["templates","requests","users","moves","tasks","leaders"].forEach(k=>{if(!Array.isArray(S.D[k]))S.D[k]=[]});S.D.oldApi=!("templates" in S.D);render()}
+async function load(){S.D=await api("data");S.D.hasTraining="trainees" in S.D;["templates","requests","users","moves","tasks","leaders","trainees","traineeLog","tests","attempts"].forEach(k=>{if(!Array.isArray(S.D[k]))S.D[k]=[]});S.D.oldApi=!("templates" in S.D);render()}
 function signOut(silent){if(!silent&&S.token)api("logout").catch(()=>{});S.token=null;S.D=null;ls.set("tl_token",null);closeDrawer();render()}
 function toast(m,bad){const t=document.createElement("div");t.className="toast";t.textContent=m;if(bad)t.style.background="var(--bad)";document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
 async function act(btn,fn,okMsg){if(btn){btn.disabled=true}try{const r=await fn();await load();if(okMsg)toast(typeof okMsg==="function"?okMsg(r):okMsg);return r}catch(e){toast(e.message,true)}finally{if(btn)btn.disabled=false}}
@@ -403,24 +408,25 @@ const PILL={pending:"mute",submitted:"info",accepted:"ok",returned:"bad"};
 
 /* ---------- icons ---------- */
 const I=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
-const ICON={home:I('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'),branches:I('<path d="M4 21V8l8-5 8 5v13"/><path d="M10 21v-6h4v6M12 8v4M10 10h4"/>'),pharmacists:I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'),tasks:I('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9l2 2 4-4M8 16h8"/>'),approvals:I('<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>'),users:I('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 3 2.6 3.5 5.2"/>'),folder:I('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),file:I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>'),out:I('<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H4"/>')};
-function views(){const v=[["home","Overview"],["branches",isPh()?"My Branch":"Branches"]];if(!isPh())v.push(["pharmacists","Pharmacists"]);v.push(["tasks","Tasks"]);if(isAdmin())v.push(["approvals","Approvals"],["users","Users"]);return v}
+const ICON={home:I('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'),branches:I('<path d="M4 21V8l8-5 8 5v13"/><path d="M10 21v-6h4v6M12 8v4M10 10h4"/>'),pharmacists:I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'),tasks:I('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9l2 2 4-4M8 16h8"/>'),approvals:I('<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>'),users:I('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 3 2.6 3.5 5.2"/>'),folder:I('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),file:I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>'),training:I('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5M22 9v6"/>'),out:I('<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H4"/>')};
+function views(){const v=[["home","Overview"],["branches",isPh()?"My Branch":"Branches"]];if(!isPh())v.push(["pharmacists","Pharmacists"]);v.push(["tasks","Tasks"]);if(!isPh()||(S.D.trainees||[]).length)v.push(["training","Training"]);if(isAdmin())v.push(["approvals","Approvals"],["users","Users"]);return v}
 function route(){const h=location.hash.slice(1);return views().some(v=>v[0]===h)?h:"home"}
 
 /* ---------- shell ---------- */
 function render(){
   const root=document.getElementById("root");
+  if(examCode()!==null){closeDrawer();root.innerHTML=examView();if(EX&&EX.questions&&!EX.done){clearInterval(EX.timer);EX.timer=setInterval(examTick,1000);examTick()}return}
   if(!S.token){root.innerHTML=loginView();return}
   if(!S.D){root.innerHTML=`<div class="loading"><span class="spin"></span>Loading…</div>`;load().catch(e=>{toast(e.message,true)});return}
   if(S.D.me.mustChange){root.innerHTML=pwView(true);return}
-  const cur=route(),V={home:vHome,branches:vBranches,pharmacists:vPharm,tasks:vTasks,approvals:vApprovals,users:vUsers};
+  const cur=route(),V={home:vHome,branches:vBranches,pharmacists:vPharm,tasks:vTasks,training:vTraining,approvals:vApprovals,users:vUsers};
   const collapsed=ls.get("menu")==="closed";
   const pendReq=isAdmin()?S.D.requests.filter(r=>r.status==="pending").length:0;
   const myPend=isPh()?S.D.tasks.filter(t=>t.status==="open"&&itemsOf(t).some(i=>i.status==="pending"||i.status==="returned")).length:0;
   const reviewN=!isPh()?S.D.tasks.filter(t=>t.status==="open"&&canManage(t)).reduce((n,t)=>n+itemsOf(t).filter(i=>i.status==="submitted").length,0):0;
   if(hasPh()&&!S.askedProfile){S.askedProfile=true;const me=P(S.D.me.pharm_id);if(missingProfile(me)&&!S.D.requests.some(r=>r.status==="pending"))setTimeout(profileForm,300)}
   root.innerHTML=`<div class="app${collapsed?" collapsed":""}"><aside class="rail"><div class="mark"><img src="${LOGO}" alt="" class="mark-img"><div><h1>Task Leaders</h1><small>Jazan &amp; Najran</small></div></div>
-  <nav class="nav">${views().map(([k,l])=>{const c=k==="approvals"?pendReq:k==="tasks"?(isPh()?myPend:reviewN):0;return`<a href="#${k}" class="${cur===k?"on":""}">${ICON[k]}<span>${l}</span>${c?`<span class="count">${c}</span>`:""}</a>`}).join("")}</nav>
+  <nav class="nav">${views().map(([k,l])=>{const c=k==="approvals"?pendReq:k==="tasks"?(isPh()?myPend:reviewN):k==="training"?trainingCount():0;return`<a href="#${k}" class="${cur===k?"on":""}">${ICON[k]}<span>${l}</span>${c?`<span class="count">${c}</span>`:""}</a>`}).join("")}</nav>
   <img src="${WORD}" alt="United Pharmacy" class="wordmark"></aside>
   <main><div class="mbrand"><img src="${LOGO}" alt=""><div><b>Task Leaders</b><small>Jazan &amp; Najran</small></div></div><div class="wrap">${V[cur]()}</div></main></div>`;
 }
@@ -454,7 +460,7 @@ function pwView(first){
 function donut(parts,center,sub){const tot=parts.reduce((a,p)=>a+p[1],0)||1;let a=0;const R=54,C=2*Math.PI*R;return`<svg class="donut" viewBox="0 0 140 140" style="direction:ltr"><circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--surface-2)" stroke-width="14"/>${parts.map(p=>{const l=p[1]/tot*C,s=`<circle cx="70" cy="70" r="${R}" fill="none" stroke="${p[2]}" stroke-width="14" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-a}" transform="rotate(-90 70 70)"/>`;a+=l;return s}).join("")}<text x="70" y="68" text-anchor="middle" font-size="26" fill="var(--ink)" font-weight="300">${center}</text><text x="70" y="88" text-anchor="middle" font-size="11" fill="var(--muted)">${sub}</text></svg>`}
 function legend(parts){return`<div class="legend">${parts.map(p=>`<span><i style="background:${p[2]}"></i>${p[0]}<b>${p[1]}</b></span>`).join("")}</div>`}
 function phLic(p){const st=d=>!d?"miss":daysTo(d)<0?"bad":daysTo(d)<=60?"warn":"ok";return[st(p.moh_exp),st(p.scfhs_exp)]}
-function myWork(){if(isPh()||!hasPh())return"";const me=P(S.D.me.pharm_id);return`<div class="ana"><div class="card c5"><h3>My licenses <span class="btns">${missingProfile(me)?`<button class="btn sm primary" data-act="profile">Complete my data</button>`:""}<button class="btn sm" data-act="req">Request an update</button></span></h3><dl class="kv"><dt>Branch</dt><dd>${me.current}${me.cover?` <span class="tag">Cover until ${fmt(me.cover.end)}</span>`:""}</dd><dt>MOH license</dt><dd>${esc(me.moh_no)||"—"}${me.moh_exp?" "+EXP(me.moh_exp):""}</dd><dt>SCFHS</dt><dd>${esc(me.scfhs_no)||"—"}${me.scfhs_exp?" "+EXP(me.scfhs_exp):""}</dd></dl></div><div class="card c7"><h3>My branch tasks <span class="sub">Branch ${me.current}</span></h3>${taskListPh(S.D.tasks.filter(t=>t.status==="open"))}</div></div>`}
+function myWork(){if(isPh()||!hasPh())return"";const me=P(S.D.me.pharm_id);return`<div class="ana"><div class="card c5"><h3>My licenses <span class="btns">${missingProfile(me)?`<button class="btn sm primary" data-act="profile">Complete my data</button>`:""}<button class="btn sm" data-act="req">Request an update</button></span></h3><dl class="kv"><dt>Branch</dt><dd>${me.current}${me.cover?` <span class="tag">Cover until ${fmt(me.cover.end)}</span>`:""}</dd><dt>MOH license</dt><dd>${esc(me.moh_no)||"—"}${me.moh_exp?" "+EXP(me.moh_exp):""}</dd><dt>SCFHS</dt><dd>${esc(me.scfhs_no)||"—"}${me.scfhs_exp?" "+EXP(me.scfhs_exp):""}</dd></dl></div><div class="card c7"><h3>My branch tasks <span class="sub">Branch ${me.current}</span></h3>${taskListPh(S.D.tasks.filter(t=>t.status==="open"))}</div>${myTraineesCard()}</div>`}
 function vHome(){
   if(isPh())return vHomePh();
   const D=S.D,open=D.tasks.filter(t=>t.status==="open"),items=open.flatMap(itemsOf);
@@ -478,6 +484,7 @@ function vHome(){
    <div class="card c7"><h3>Open tasks <a class="link" href="#tasks" style="font-size:13px">All tasks</a></h3><div class="rows">${open.length?open.slice(0,7).map(t=>{const p=prog(t);return`<button class="row" style="background:none;border:0;border-bottom:1px solid var(--line);text-align:start;cursor:pointer;width:100%" data-act="task" data-id="${t.id}"><div class="grow"><div class="t">${esc(t.title)}</div><div class="s">${esc(userName(t.leader))}${t.due?` · due ${fmt(t.due)}`:""} · ${p.acc}/${p.n} accepted${p.sub?` · ${p.sub} to review`:""}</div></div><div class="bar" style="width:120px"><i style="width:${p.pct}%"></i></div></button>`}).join(""):`<div class="empty">No open tasks yet.</div>`}</div></div>
    <div class="card c5"><h3>Completion by region</h3><div class="lb">${["Jazan","Najran"].map(r=>`<div class="r"><span>${r}</span><div class="hb"><div class="tr"><i class="${r==="Jazan"?"jz":"nj"}" style="width:${reg(r)}%"></i></div></div><b>${reg(r)}%</b></div>`).join("")}</div>
      <h3 style="margin-top:18px">Temporary covers <span class="sub">${covers.length} active</span></h3><div class="rows">${covers.length?covers.map(p=>`<div class="row"><div class="grow"><div class="t">${esc(p.name)}</div><div class="s">${p.home_branch} → ${p.cover.to_branch} until ${fmt(p.cover.end)}</div></div></div>`).join(""):`<div class="s" style="color:var(--muted);font-size:13px">No active covers.</div>`}</div></div>
+   ${trainingCard()}
    <div class="card c12"><h3>License alerts <span class="sub">expired or due within 60 days</span></h3><div class="late-list">${alerts.length?alerts.map(a=>`<span data-act="branch" data-code="${a.b.code}" style="cursor:pointer"><b>${a.b.code}</b>${a.x[0]} · ${a.x[2]}</span>`).join(""):`<span>All branch licenses are valid.</span>`}</div></div>
   </div>`;
 }
@@ -490,7 +497,7 @@ function vHomePh(){
    <dl class="kv"><dt>Name (Arabic)</dt><dd class="ar">${esc(me.name_ar)||"—"}</dd><dt>SAP number</dt><dd>${esc(me.sap)||"—"}</dd><dt>National ID / Iqama</dt><dd>${esc(me.national_id)||"—"}</dd><dt>Mobile</dt><dd>${esc(me.mobile)||"—"}</dd><dt>MOH license</dt><dd>${esc(me.moh_no)||"—"}</dd><dt>MOH expiry</dt><dd>${EXP(me.moh_exp)}</dd><dt>SCFHS registration</dt><dd>${esc(me.scfhs_no)||"—"}</dd><dt>SCFHS expiry</dt><dd>${EXP(me.scfhs_exp)}</dd></dl>
    ${D.requests.filter(r=>r.status==="pending").length?`<p class="s" style="font-size:12px;color:var(--muted);margin:12px 0 0">${D.requests.filter(r=>r.status==="pending").length} update request(s) waiting for admin approval.</p>`:""}</div>
    <div class="card c6"><h3>Branch ${b.code} licenses <button class="btn sm" data-act="branch" data-code="${b.code}">Branch files</button></h3><div class="rows">${licRows(b).map(x=>`<div class="row"><div class="grow t" style="font-size:14px">${x[0]}</div><span class="pill p-${x[1]}">${x[2]}</span></div>`).join("")}</div></div>
-   <div class="card c12"><h3>My tasks <a class="link" href="#tasks" style="font-size:13px">All tasks</a></h3>${taskListPh(mine)}</div></div>`;
+   <div class="card c12"><h3>My tasks <a class="link" href="#tasks" style="font-size:13px">All tasks</a></h3>${taskListPh(mine)}</div>${myTraineesCard()}</div>`;
 }
 
 /* ---------- branches ---------- */
@@ -570,7 +577,8 @@ function taskListPh(list){
 function vTasks(){
   if(taskF==="mine"&&(isPh()||!hasPh()))taskF="open";
   const all=S.D.tasks.filter(t=>taskF==="all"||t.status===taskF).sort((a,b)=>b.id-a.id);
-  const tabs=`<div class="filters">${[["open","Open"],["closed","Closed"],["all","All"]].concat(!isPh()&&hasPh()?[["mine","My branch"]]:[]).map(([k,l])=>`<button class="chip ${taskF===k?"on":""}" data-act="taskF" data-f="${k}">${l}</button>`).join("")}</div>`;
+  const tabs=`<div class="filters">${[["open","Open"],["closed","Closed"],["all","All"]].concat(!isPh()&&hasPh()?[["mine","My branch"]]:[]).concat(!isPh()||S.D.trainees.length?[["training","Training"]]:[]).map(([k,l])=>`<button class="chip ${taskF===k?"on":""}" data-act="taskF" data-f="${k}">${l}</button>`).join("")}</div>`;
+  if(taskF==="training"){const keep=trF;trF="training";const out=topbar("Tasks","Training tasks · one per trainee, followed by its owner",staff()&&S.D.hasTraining?`<button class="btn primary" data-act="newTrainee">Add trainee</button>`:"")+tabs+(S.D.hasTraining?traineeTiles(S.D.trainees.filter(t=>t.status==="training")):trainingNeedsRelease());trF=keep;return out}
   if(isPh())return topbar("Tasks","Tasks assigned to your branch")+tabs+`<div class="card">${taskListPh(all)}</div>`;
   if(taskF==="mine")return topbar("Tasks","Tasks for your own branch",`<button class="btn primary" data-act="newTask">New task</button>`)+tabs+`<div class="card">${taskListPh(S.D.tasks.filter(t=>t.status==="open"))}</div>`;
   return topbar("Tasks",isAdmin()?"All tasks across task leaders":"Create tasks, follow up and review branch responses",`<button class="btn primary" data-act="newTask">New task</button>`)+tabs+
@@ -679,10 +687,169 @@ function openUser(name){
   <div class="btns"><button class="btn primary">Save</button><button type="button" class="btn ghost" data-act="close">Cancel</button></div></div></form>`);
 }
 
+/* ---------- training / onboarding ---------- */
+const SKILLS=[["orient","Orientation & company SOPs"],["dispense","Prescription reading & dispensing"],["counsel","Patient counseling & OTC"],["insurance","Insurance & e-prescriptions"],["pos","POS, cash & SAP transactions"],["stock","Receiving, stock & expiry control"],["storage","Storage & cold chain"],["controlled","Controlled medicines handling"],["service","Customer service & complaints"],["kpi","Sales targets & KPIs"]];
+const READY=[["sap","SAP number"],["email","Work email"],["moh_no","MOH license number"],["moh_exp","MOH license expiry"],["scfhs_no","SCFHS registration"],["scfhs_exp","SCFHS expiry"]];
+const TST={training:["info","In training"],activated:["ok","Activated"],withdrawn:["mute","Withdrawn"]};
+const AST={issued:["mute","Code sent"],started:["info","In progress"],submitted:["warn","Needs grading"],graded:["ok","Graded"],cancelled:["mute","Cancelled"],expired:["bad","Expired"]};
+let trF="training";
+const J=(s,d)=>{try{return s?JSON.parse(s):d}catch(e){return d}};
+const TR=id=>S.D.trainees.find(t=>t.id===String(id));
+const TEST=id=>S.D.tests.find(t=>t.id===String(id));
+const planOf=t=>{const p=J(t.plan,[]);return Array.isArray(p)?p:[]};
+const skillsOf=t=>J(t.skills,{});
+const skillPct=t=>Math.round(Object.keys(skillsOf(t)).filter(k=>SKILLS.some(s=>s[0]===k)).length/SKILLS.length*100);
+const attemptsOf=t=>S.D.attempts.filter(a=>a.trainee_id===t.id).sort((a,b)=>b.id-a.id);
+const passedT=t=>attemptsOf(t).some(a=>a.passed==="TRUE");
+const readyItems=t=>[["SAP number",!!t.sap],["Work email",!!t.email],["MOH practice license",!!(t.moh_no&&t.moh_exp)],["SCFHS registration",!!(t.scfhs_no&&t.scfhs_exp)],["Placement test",passedT(t)]];
+const readyN=t=>readyItems(t).filter(x=>x[1]).length;
+const readyMiss=t=>READY.filter(r=>!t[r[0]]).map(r=>r[1]).concat(passedT(t)?[]:["Passed placement test"]);
+const ownsT=t=>isAdmin()||(isLeader()&&t.owner===S.D.me.username);
+const followsT=t=>ownsT(t)||t.owner===S.D.me.username||(!!t.current&&myBr().includes(t.current));
+const staff=()=>isAdmin()||isLeader();
+const examLink=c=>`${location.origin}${location.pathname}#exam=${c}`;
+const toGrade=()=>S.D.attempts.filter(a=>a.status==="submitted"&&TR(a.trainee_id)&&ownsT(TR(a.trainee_id))).length;
+function trainingCount(){if(!S.D.hasTraining)return 0;return staff()?toGrade()+(isAdmin()?S.D.trainees.filter(t=>t.status==="training"&&!readyMiss(t).length).length:0):0}
+function trainingNeedsRelease(){return`<div class="card empty">Training needs the next backend update. Paste the new Code.gs, run setup, and deploy a new version. Everything else keeps working.</div>`}
+
+function vTraining(){
+  if(!S.D.hasTraining)return topbar("Training","Onboarding of new pharmacists")+trainingNeedsRelease();
+  const T=S.D.trainees,n=s=>T.filter(t=>t.status===s).length;
+  if(trF==="tests"&&!staff())trF="training";
+  const tabs=`<div class="filters">${[["training",`In training (${n("training")})`],["activated",`Activated (${n("activated")})`],["withdrawn",`Withdrawn (${n("withdrawn")})`]].concat(staff()?[["tests",`Placement tests (${S.D.tests.filter(x=>x.active!=="FALSE").length})`]]:[]).map(([k,l])=>`<button class="chip ${trF===k?"on":""}" data-act="trF" data-f="${k}">${l}</button>`).join("")}<input id="q" class="search" placeholder="Search by name, branch or owner…" value="${esc(q)}"></div>`;
+  const btn=staff()?(trF==="tests"?`<button class="btn primary" data-act="newTest">New test</button>`:`<button class="btn primary" data-act="newTrainee">Add trainee</button>`):"";
+  const sub=staff()?`${n("training")} in training · ${toGrade()} test${toGrade()===1?"":"s"} to grade`:"Trainees placed at your branch";
+  return topbar("Training",sub,btn)+tabs+(trF==="tests"?testList():traineeTiles(T.filter(t=>t.status===trF)));
+}
+function traineeTiles(list){
+  list=list.filter(t=>!q||[t.name,t.name_ar,t.current,t.target_branch,userName(t.owner)].join(" ").toLowerCase().includes(q.toLowerCase())).sort((a,b)=>String(a.current||"999").localeCompare(String(b.current||"999"))||a.name.localeCompare(b.name));
+  if(!list.length)return`<div class="card empty">${staff()&&trF==="training"&&!q?"No trainees yet. Use “Add trainee” to start an onboarding.":"No trainees here."}</div>`;
+  return`<div class="tiles" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${list.map(t=>{const pct=skillPct(t),miss=readyMiss(t),la=attemptsOf(t)[0];return`<button class="card task" data-act="trainee" data-id="${t.id}"><div class="head"><span class="ttl">${esc(t.name)}${t.name_ar?`<div class="ar" style="font-weight:400;font-size:13px">${esc(t.name_ar)}</div>`:""}</span><span class="pill p-${TST[t.status][0]}">${TST[t.status][1]}</span></div>
+  <div class="info"><span>Owner ${esc(userName(t.owner))}</span><span>${t.current?`At branch ${t.current}`:"Not placed today"}</span>${t.target_branch?`<span>Joins ${t.target_branch}</span>`:""}</div>
+  <div class="info">${staff()?`<span style="color:${miss.length?"var(--muted)":"var(--ok)"};font-weight:600">${miss.length?`${readyN(t)}/5 ready`:"Ready to activate"}</span>`:""}${la?`<span>Test: ${AST[la.status][1]}${la.score_pct?` · ${la.score_pct}%`:""}</span>`:""}</div>
+  <div class="prog"><div class="bar"><i style="width:${pct}%"></i></div><b>${pct}%</b></div></button>`}).join("")}</div>`;
+}
+function testList(){
+  const L=S.D.tests.slice().sort((a,b)=>(a.active==="FALSE")-(b.active==="FALSE")||b.id-a.id);
+  if(!L.length)return`<div class="card empty">No placement tests yet. Create one with “New test”, then send it to a trainee from their page.</div>`;
+  return`<div class="tiles" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${L.map(x=>{const qs=J(x.questions,[]),at=S.D.attempts.filter(a=>a.test_id===x.id&&(a.status==="graded"||a.status==="submitted"));return`<button class="card task" data-act="test" data-id="${x.id}"><div class="head"><span class="ttl">${esc(x.title)}</span><span class="pill p-${x.active==="FALSE"?"mute":"ok"}">${x.active==="FALSE"?"Archived":"Active"}</span></div><div class="info"><span>${qs.length} questions</span><span>${esc(x.minutes)} min</span><span>Pass ${esc(x.pass_mark)}%</span><span>${at.length} taken</span></div><div class="info"><span>By ${esc(userName(x.by))}</span></div></button>`}).join("")}</div>`;
+}
+function trainingCard(){
+  if(!S.D.hasTraining||!staff())return"";
+  const T=S.D.trainees.filter(t=>t.status==="training"),mine=T.filter(t=>t.owner===S.D.me.username),ready=T.filter(t=>!readyMiss(t).length);
+  return`<div class="card c12"><h3>Training <a class="link" href="#training" style="font-size:13px">Open training</a></h3><div class="late-list"><span><b>${T.length}</b>in training</span>${isLeader()?`<span><b>${mine.length}</b>you own</span>`:""}<span><b>${ready.length}</b>ready to activate</span><span><b>${toGrade()}</b>tests to grade</span>${T.slice(0,6).map(t=>`<span data-act="trainee" data-id="${t.id}" style="cursor:pointer"><b>${esc(t.name.split(" ")[0])}</b>${t.current?"Branch "+t.current:"Not placed"} · ${skillPct(t)}%</span>`).join("")}</div></div>`;
+}
+function myTraineesCard(){
+  if(!S.D.hasTraining)return"";const L=S.D.trainees.filter(t=>t.status==="training"&&t.current&&myBr().includes(t.current));
+  if(!L.length)return"";
+  return`<div class="card c12"><h3>Trainees at my branch <a class="link" href="#training" style="font-size:13px">Open training</a></h3><div class="rows">${L.map(t=>`<div class="row"><div class="grow"><div class="t">${esc(t.name)}</div><div class="s">Branch ${t.current} · owner ${esc(userName(t.owner))} · ${skillPct(t)}% of skills</div></div><button class="btn sm primary" data-act="trainee" data-id="${t.id}">Follow up</button></div>`).join("")}</div></div>`;
+}
+
+function openTrainee(id,mode){
+  const t=id?TR(id):{id:"",name:"",owner:S.D.me.username,plan:"[]",join_date:S.D.today,status:"training"};
+  if(!t){closeDrawer();return}
+  if(mode==="edit"||!id){drawer(traineeForm(t));return}
+  if(mode==="activate"){drawer(activateForm(t));return}
+  const own=ownsT(t),fol=followsT(t)&&t.status==="training",sk=skillsOf(t),miss=readyMiss(t),plan=planOf(t),day=S.D.today;
+  const notes=S.D.traineeLog.filter(n=>n.trainee_id===t.id).sort((a,b)=>b.id-a.id);
+  const rd=(l,ok,txt)=>`<div class="row"><div class="grow t" style="font-size:14px">${l}</div><span class="pill p-${ok?"ok":"warn"}">${ok?txt||"Done":"Missing"}</span></div>`;
+  const ats=attemptsOf(t),tests=S.D.tests.filter(x=>x.active!=="FALSE");
+  drawer(`<div><span class="eyebrow">Training · owner ${esc(userName(t.owner))}</span><h2 style="font-family:var(--display);font-size:26px;margin:4px 0 0">${esc(t.name)}</h2>${t.name_ar?`<div class="ar">${esc(t.name_ar)}</div>`:""}<span class="pill p-${TST[t.status][0]}" style="margin-top:6px">${TST[t.status][1]}</span></div>
+  <div class="card"><h3>Details ${own&&(t.status!=="activated"||isAdmin())?`<button class="btn sm" data-act="trEdit" data-id="${t.id}">Edit</button>`:""}</h3><dl class="kv"><dt>Training branch today</dt><dd>${t.current||"—"}</dd><dt>Joins branch</dt><dd>${esc(t.target_branch)||"—"}</dd><dt>Start date</dt><dd>${t.join_date?fmt(t.join_date):"—"}</dd><dt>Mobile</dt><dd>${t.mobile?`<a class="link" href="tel:${esc(t.mobile)}">${esc(t.mobile)}</a>`:"—"}</dd>${t.national_id?`<dt>National ID</dt><dd>${esc(t.national_id)}</dd>`:""}${t.notes?`<dt>Notes</dt><dd style="white-space:pre-wrap">${esc(t.notes)}</dd>`:""}${t.pharm_id&&P(t.pharm_id)?`<dt>Pharmacist record</dt><dd><a class="link" href="#" data-act="ph" data-id="${t.pharm_id}">Open</a></dd>`:""}</dl></div>
+  ${staff()?`<div class="card"><h3>Ready for activation <span class="sub">${readyN(t)}/5</span></h3><div class="rows">${rd("SAP number",t.sap,esc(t.sap))}${rd("Work email",t.email,esc(t.email))}${rd("MOH practice license",t.moh_no&&t.moh_exp,t.moh_exp?fmt(t.moh_exp):"")}${rd("SCFHS registration",t.scfhs_no&&t.scfhs_exp,t.scfhs_exp?fmt(t.scfhs_exp):"")}${rd("Placement test",passedT(t),"Passed")}</div>
+   <div class="btns" style="margin-top:12px">${t.status==="training"&&isAdmin()?`<button class="btn ${miss.length?"":"ok"} sm" data-act="trActivate" data-id="${t.id}">Activate as pharmacist</button>`:""}${own&&t.status==="training"?`<button class="btn bad sm" data-act="trStatus" data-id="${t.id}" data-s="withdrawn">Withdraw</button>`:""}${own&&t.status==="withdrawn"?`<button class="btn sm" data-act="trStatus" data-id="${t.id}" data-s="training">Reopen training</button>`:""}</div>
+   ${t.status==="training"&&own&&miss.length?`<p style="margin:10px 0 0;font-size:12px;color:var(--muted)">Add the license data with Edit as soon as it is issued. The admin activates the trainee when everything is in.</p>`:""}</div>`:""}
+  <div class="card"><h3>Training plan</h3><div class="rows">${plan.length?plan.map(s=>{const now=(!s.start||s.start<=day)&&(!s.end||s.end>=day);return`<div class="row"><div class="grow"><div class="t">Branch ${esc(s.branch)}${s.trainer?` · ${esc(s.trainer)}`:""}</div><div class="s">${s.start?fmt(s.start):"Open start"} – ${s.end?fmt(s.end):"open end"}</div></div>${now?`<span class="pill p-info">Now</span>`:s.end&&s.end<day?`<span class="pill p-mute">Done</span>`:`<span class="pill p-mute">Next</span>`}</div>`}).join(""):`<div class="empty">No training branches yet.${own?" Use Edit to add the rotation.":""}</div>`}</div></div>
+  <div class="card"><h3>Skills checklist <span class="sub">${skillPct(t)}%</span></h3><div class="rows">${SKILLS.map(([k,l])=>`<label class="row skill" style="cursor:${fol?"pointer":"default"}"><input type="checkbox" data-skill="${k}" data-id="${t.id}" ${sk[k]?"checked":""} ${fol?"":"disabled"}><div class="grow"><div class="t" style="font-size:14px">${l}</div>${sk[k]?`<div class="s">${esc(sk[k].by)} · ${esc(sk[k].at)}</div>`:""}</div></label>`).join("")}</div></div>
+  ${staff()?`<div class="card"><h3>Placement test</h3><div class="rows">${ats.length?ats.map(a=>{const x=TEST(a.test_id)||{title:"Test"};return`<div class="row"><div class="grow"><div class="t">${esc(x.title)}${a.score_pct?` · <b>${a.score_pct}%</b>`:""}</div><div class="s">${a.status==="issued"||a.status==="started"?`Code <span class="mono">${esc(a.code)}</span> · valid until ${esc(a.expires)}`:a.submitted_at?`Submitted ${esc(a.submitted_at)}`:`Issued ${esc(a.issued_at)}`}</div>${own&&(a.status==="issued"||a.status==="started")?`<div class="btns" style="margin-top:6px"><button class="btn sm" data-act="copyExam" data-c="${esc(a.code)}">Copy link</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${t.mobile?"966"+esc(t.mobile.slice(1)):""}?text=${encodeURIComponent(`Placement test: ${examLink(a.code)}\nCode: ${a.code}`)}">WhatsApp</a><button class="btn sm bad" data-act="cancelExam" data-id="${a.id}">Cancel</button></div>`:""}</div><span class="pill p-${a.passed==="TRUE"?"ok":a.passed==="FALSE"?"bad":AST[a.status][0]}">${a.passed==="TRUE"?"Passed":a.passed==="FALSE"?"Not passed":AST[a.status][1]}</span>${a.status==="submitted"||a.status==="graded"?`<button class="btn sm ${a.status==="submitted"&&own?"primary":""}" data-act="attempt" data-id="${a.id}">${a.status==="submitted"&&own?"Grade":"Answers"}</button>`:""}</div>`}).join(""):`<div class="empty">No test sent yet.</div>`}</div>
+   ${own&&t.status==="training"?(tests.length?`<form data-form="issue" data-id="${t.id}" style="margin-top:12px;display:flex;flex-direction:column;gap:10px"><div class="frow"><label class="fld">Test<select name="test_id">${tests.map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join("")}</select></label><label class="fld">Code valid for<select name="hours"><option value="24">24 hours</option><option value="72" selected>3 days</option><option value="168">7 days</option></select></label></div><div class="btns"><button class="btn primary sm">Create test code</button></div><p style="margin:0;font-size:12px;color:var(--muted)">The trainee opens the link, enters the code and takes the timed test. No account needed. Multiple-choice answers are graded automatically.</p></form>`:`<p style="margin:12px 0 0;font-size:13px;color:var(--muted)">Create a placement test first (Training → Placement tests).</p>`):""}</div>`:""}
+  <div class="card"><h3>Progress notes <span class="sub">${notes.length}</span></h3>
+   ${fol?`<form data-form="trnote" data-id="${t.id}" style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px"><div class="frow"><label class="fld">Type<select name="kind"><option value="note">Note</option><option value="eval">Evaluation</option></select></label><label class="fld">Rating (evaluation)<select name="rating"><option value="">—</option>${[5,4,3,2,1].map(n=>`<option value="${n}">${n} · ${["","Weak","Below expectations","Meets expectations","Good","Excellent"][n]}</option>`).join("")}</select></label></div><label class="fld">Note<textarea name="text" required placeholder="What did the trainee do well, and what needs work?"></textarea></label><div class="btns"><button class="btn primary sm">Add note</button></div></form>`:""}
+   <div class="rows">${notes.length?notes.map(n=>`<div class="row"><div class="grow"><div class="t" style="font-size:14px;font-weight:500;white-space:pre-wrap">${esc(n.text)}</div><div class="s">${esc(n.by)} · ${esc(n.at)}${n.kind==="eval"?" · Evaluation":""}</div></div>${n.rating?`<span class="pill p-${n.rating>=4?"ok":n.rating>=3?"info":"warn"}">${"★".repeat(+n.rating)}</span>`:""}</div>`).join(""):`<div class="empty">No notes yet.</div>`}</div></div>`);
+}
+function planRow(s){s=s||{};return`<div class="qrow prow"><select class="pb"><option value="">Branch…</option>${S.D.branches.map(b=>`<option value="${b.code}" ${String(s.branch)===b.code?"selected":""}>${b.code} · ${esc(b.city)}</option>`).join("")}</select><input type="date" class="ps" value="${esc(s.start||"")}" aria-label="Start"><input type="date" class="pe" value="${esc(s.end||"")}" aria-label="End"><button type="button" class="btn ghost sm" data-act="qdel" aria-label="Remove">✕</button><input class="pt" placeholder="Trainer (pharmacist name)" value="${esc(s.trainer||"")}" style="grid-column:1/-1"></div>`}
+function traineeForm(t){
+  const f=(k,l,ty="text",x="")=>`<label class="fld">${l}<input name="${k}" type="${ty}" value="${esc(t[k])}" ${x}></label>`;
+  const owners=S.D.leaders;
+  return`<form class="card" data-form="trainee" data-id="${t.id}"><h3>${t.id?"Edit trainee":"Add trainee"}</h3><div style="display:flex;flex-direction:column;gap:12px">
+  ${f("name","Name (English)","text","required")}${f("name_ar","Name (Arabic)","text",'dir="rtl"')}
+  <div class="frow">${f("mobile","Mobile","tel",'placeholder="05xxxxxxxx"')}${f("national_id","National ID / Iqama")}</div>
+  <div class="frow">${f("join_date","Training start","date")}<label class="fld">Training owner<select name="owner" ${isAdmin()?"":"disabled"}>${owners.map(o=>`<option value="${esc(o.username)}" ${t.owner===o.username?"selected":""}>${esc(o.name)}</option>`).join("")}</select></label></div>
+  <label class="fld">Joins branch after training<select name="target_branch"><option value="">Not decided yet</option>${S.D.branches.map(b=>`<option value="${b.code}" ${String(t.target_branch)===b.code?"selected":""}>${b.code} · ${esc(b.city)}</option>`).join("")}</select></label>
+  <div class="fld">Training rotation <span style="font-weight:400">one row per training branch, with dates and trainer</span></div>
+  <div class="qlist" id="plist">${(planOf(t).length?planOf(t):[{}]).map(planRow).join("")}</div>
+  <div class="btns"><button type="button" class="btn sm" data-act="padd">+ Add branch</button></div>
+  <div class="fld" style="margin-top:6px">Licenses and IDs <span style="font-weight:400">fill in when issued</span></div>
+  <div class="frow">${f("sap","SAP number")}${f("email","Work email","email")}</div>
+  <div class="frow">${f("moh_no","MOH license number")}${f("moh_exp","MOH license expiry","date")}</div>
+  <div class="frow">${f("scfhs_no","SCFHS registration")}${f("scfhs_exp","SCFHS expiry","date")}</div>
+  <label class="fld">Notes<textarea name="notes">${esc(t.notes)}</textarea></label>
+  <div class="btns"><button class="btn primary">${t.id?"Save":"Add trainee"}</button><button type="button" class="btn ghost" ${t.id?`data-act="trainee" data-id="${t.id}"`:`data-act="close"`}>Cancel</button></div></div></form>`;
+}
+function readPlan(){return[...document.querySelectorAll("#plist .prow")].map(r=>({branch:r.querySelector(".pb").value,start:r.querySelector(".ps").value,end:r.querySelector(".pe").value,trainer:r.querySelector(".pt").value.trim()})).filter(x=>x.branch)}
+function activateForm(t){const miss=readyMiss(t);
+  return`<form class="card" data-form="activate" data-id="${t.id}"><h3>Activate ${esc(t.name)}</h3><div style="display:flex;flex-direction:column;gap:12px">
+  <p style="margin:0;font-size:14px">This adds ${esc(t.name.split(" ")[0])} to the pharmacists list at the chosen branch${t.email?` and creates a login (<b>${esc(t.email.split("@")[0].toLowerCase())}</b>) with a temporary password`:". There is no work email, so no login is created yet"}.</p>
+  <label class="fld">Branch<select name="branch" required><option value="">Choose…</option>${S.D.branches.map(b=>`<option value="${b.code}" ${String(t.target_branch)===b.code?"selected":""}>${b.code} · ${esc(b.city)}</option>`).join("")}</select></label>
+  ${miss.length?`<div class="demo"><div><b>Still missing:</b> ${miss.map(esc).join(", ")}.<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600"><input type="checkbox" name="force"> Activate anyway</label></div></div>`:""}
+  <div class="btns"><button class="btn primary">Activate</button><button type="button" class="btn ghost" data-act="trainee" data-id="${t.id}">Cancel</button></div></div></form>`}
+
+/* placement tests: editor and grading */
+let tqn=0;
+function tqRow(q){q=q||{type:"choice",points:1,options:[]};return`<div class="qrow tq" data-type="${q.type}"><textarea class="tl" rows="2" placeholder="Question" style="grid-column:1/-1;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--surface);color:var(--ink);resize:vertical">${esc(q.label||"")}</textarea>
+  <select class="tt">${[["choice","Multiple choice"],["truefalse","True / False"],["text","Written answer"]].map(([k,l])=>`<option value="${k}" ${q.type===k?"selected":""}>${l}</option>`).join("")}</select>
+  <label>Points <input type="number" class="tp" min="1" max="100" value="${esc(q.points||1)}" style="width:64px"></label>
+  <span></span><button type="button" class="btn ghost sm" data-act="qdel" aria-label="Remove question">✕</button>
+  <select class="ta tf" style="display:${q.type==="truefalse"?"block":"none"}"><option value="">Correct answer…</option>${["True","False"].map(o=>`<option ${q.answer===o?"selected":""}>${o}</option>`).join("")}</select>
+  <div class="tch" style="grid-column:1/-1;display:${q.type==="choice"?"flex":"none"};flex-direction:column;gap:6px">${[0,1,2,3].concat((q.options||[]).length>4?[4,5,6,7].slice(0,q.options.length-4):[]).map(i=>`<label style="color:var(--ink);font-weight:500"><input type="radio" name="ok${tqn}" class="tc" value="${i}" ${String(q.answer)===String(i)?"checked":""}><input class="to" placeholder="Option ${i+1}${i<2?"":" (optional)"}" value="${esc((q.options||[])[i]||"")}"></label>`).join("")}<span style="font-size:11px;color:var(--muted)">Select the circle next to the correct option.</span></div></div>`.replace(/name="ok\d+"/g,`name="ok${tqn++}"`)}
+function readTq(){return[...document.querySelectorAll("#tqlist .tq")].map(r=>{const type=r.querySelector(".tt").value,o={label:r.querySelector(".tl").value.trim(),type,points:r.querySelector(".tp").value};if(type==="choice"){const ins=[...r.querySelectorAll(".to")],ck=r.querySelector(".tc:checked");const opts=[];let ans="";ins.forEach((x,i)=>{if(x.value.trim()){if(ck&&+ck.value===i)ans=String(opts.length);opts.push(x.value.trim())}});o.options=opts;o.answer=ans}else if(type==="truefalse")o.answer=r.querySelector(".tf").value;return o}).filter(q=>q.label)}
+function openTest(id){
+  const x=id?TEST(id):{title:"",details:"",pass_mark:"60",minutes:"30",questions:"[]",active:"TRUE"};
+  const can=!id||isAdmin()||x.by===S.D.me.username;
+  if(!can){const qs=J(x.questions,[]);drawer(`<div><span class="eyebrow">Placement test · ${esc(userName(x.by))}</span><h2 style="font-family:var(--display);font-size:26px;margin:4px 0 0">${esc(x.title)}</h2></div><div class="card"><dl class="kv"><dt>Questions</dt><dd>${qs.length}</dd><dt>Time</dt><dd>${esc(x.minutes)} min</dd><dt>Pass mark</dt><dd>${esc(x.pass_mark)}%</dd></dl>${x.details?`<p style="white-space:pre-wrap">${esc(x.details)}</p>`:""}</div><div class="card"><h3>Questions</h3><ol style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:14px">${qs.map(q=>`<li dir="auto">${esc(q.label)} <span style="color:var(--muted);font-size:12px">· ${q.points} pt</span></li>`).join("")}</ol></div>`);return}
+  const used=id?S.D.attempts.filter(a=>a.test_id===String(id)&&(a.status==="submitted"||a.status==="graded")).length:0;
+  drawer(`<form class="card" data-form="test" data-id="${id||""}"><h3>${id?"Edit placement test":"New placement test"}</h3><div style="display:flex;flex-direction:column;gap:12px">
+  <label class="fld">Title<input name="title" required value="${esc(x.title)}" placeholder="e.g. Pharmacist placement test"></label>
+  <label class="fld">Instructions for the trainee<textarea name="details">${esc(x.details)}</textarea></label>
+  <div class="frow"><label class="fld">Time limit (minutes)<input type="number" name="minutes" min="5" max="240" value="${esc(x.minutes)}"></label><label class="fld">Pass mark (%)<input type="number" name="pass_mark" min="1" max="100" value="${esc(x.pass_mark)}"></label></div>
+  ${used?`<div class="demo">${used} trainee(s) already took this test. Changing the correct answers changes how new submissions are graded; graded results stay as they are.</div>`:""}
+  <div class="fld">Questions</div><div class="qlist" id="tqlist">${(J(x.questions,[]).length?J(x.questions,[]):[null]).map(tqRow).join("")}</div>
+  <div class="btns"><button type="button" class="btn sm" data-act="tqadd">+ Add question</button></div>
+  ${id?`<label class="fld">Status<select name="active"><option value="1" ${x.active!=="FALSE"?"selected":""}>Active</option><option value="" ${x.active==="FALSE"?"selected":""}>Archived</option></select></label>`:""}
+  <div class="btns"><button class="btn primary">${id?"Save test":"Create test"}</button><button type="button" class="btn ghost" data-act="close">Cancel</button></div></div></form>`);
+}
+function openAttempt(id){
+  const a=S.D.attempts.find(x=>x.id===String(id)),t=TR(a.trainee_id),x=TEST(a.test_id)||{questions:"[]"},qs=J(x.questions,[]),ans=J(a.answers,{}),gr=J(a.grades,{}),own=ownsT(t);
+  const shown=(q,v)=>q.type==="choice"?(v===""||v==null?"—":esc((q.options||[])[+v]??v)):esc(v)||"—";
+  drawer(`<div><span class="eyebrow">${esc(x.title)}</span><h2 style="font-family:var(--display);font-size:26px;margin:4px 0 0">${esc(t.name)}</h2><span class="pill p-${a.passed==="TRUE"?"ok":a.passed==="FALSE"?"bad":"warn"}" style="margin-top:6px">${a.score_pct?`${a.score_pct}% · ${a.passed==="TRUE"?"Passed":"Not passed"}`:"Needs grading"}</span></div>
+  <div class="card"><dl class="kv"><dt>Submitted</dt><dd>${esc(a.submitted_at)}</dd><dt>Started</dt><dd>${esc(a.started_at)}</dd><dt>Auto-graded</dt><dd>${esc(a.auto_score)} pts</dd><dt>Written answers</dt><dd>${esc(a.manual_score||0)} pts</dd><dt>Total</dt><dd>${(+a.auto_score||0)+(+a.manual_score||0)} / ${esc(a.max_score)} · pass mark ${esc(x.pass_mark)}%</dd></dl></div>
+  <form class="card" data-form="grade" data-id="${a.id}"><h3>Answers</h3><div class="rows">${qs.map((q,i)=>{const v=ans[q.id],ok=q.type!=="text"&&String(v)===String(q.answer);return`<div class="row" style="align-items:flex-start"><div class="grow"><div class="t" style="font-size:14px" dir="auto">${i+1}. ${esc(q.label)}</div><div class="s" dir="auto" style="white-space:pre-wrap;margin-top:4px">Answer: <b style="color:var(--ink)">${shown(q,v)}</b>${q.type!=="text"&&!ok?`<br>Correct: ${shown(q,q.answer)}`:""}</div></div>${q.type==="text"?(own?`<label class="fld" style="width:96px">Points / ${q.points}<input type="number" name="${q.id}" min="0" max="${q.points}" step="0.5" value="${esc(gr[q.id]??"")}"></label>`:`<span class="pill p-info">${gr[q.id]??"—"} / ${q.points}</span>`):`<span class="pill p-${ok?"ok":"bad"}">${ok?q.points:0} / ${q.points}</span>`}</div>`}).join("")}</div>
+  ${own&&qs.some(q=>q.type==="text")?`<div class="btns" style="margin-top:12px"><button class="btn primary">Save grades</button></div>`:""}</form>`);
+}
+
+/* the trainee's exam screen (no account, opened with #exam=CODE) */
+let EX=null;
+function examCode(){const m=location.hash.match(/^#exam=?([A-Za-z0-9]*)/);return m?m[1].toUpperCase():null}
+function examView(){
+  const head=`<div class="brandrow"><img src="${LOGO}" alt=""><div><b>Placement test</b><small>United Pharmacy · Jazan &amp; Najran</small></div></div>`;
+  if(EX&&EX.done)return`<div class="login"><div class="card">${head}<h3 style="margin:0">Thank you, ${esc(EX.trainee.split(" ")[0])}</h3><p style="margin:0;font-size:14px">Your answers were submitted. Your trainer will share the result with you.</p></div></div>`;
+  if(!EX||!EX.questions)return`<div class="login"><form class="card" data-form="examStart">${head}<p style="margin:0;font-size:14px">Enter the test code your trainer sent you. The timer starts when you press Start.</p><label class="fld">Test code<input name="code" value="${esc(examCode()||"")}" required autocapitalize="characters" spellcheck="false" style="letter-spacing:.2em;font-weight:700;text-transform:uppercase"></label><div class="err" id="xerr"></div><button class="btn primary">Start the test</button></form></div>`;
+  const d=EX.draft;
+  return`<div class="wrap" style="max-width:760px;margin:0 auto;padding:20px 16px 60px"><div class="card" style="position:sticky;top:10px;z-index:5;display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--navy);color:#fff"><div><b style="font-family:var(--display);font-size:18px">${esc(EX.title)}</b><div style="font-size:12px;opacity:.75">${esc(EX.trainee)} · ${EX.questions.length} questions</div></div><div id="xtimer" style="font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums">--:--</div></div>
+  ${EX.details?`<div class="card" style="margin-top:14px"><p style="margin:0;white-space:pre-wrap" dir="auto">${esc(EX.details)}</p></div>`:""}
+  <form data-form="examSubmit" style="display:flex;flex-direction:column;gap:14px;margin-top:14px">${EX.questions.map((q,i)=>`<div class="card"><div style="font-weight:600;font-size:15px" dir="auto">${i+1}. ${esc(q.label)} <span style="color:var(--muted);font-weight:400;font-size:12px">· ${q.points} pt</span></div><div style="margin-top:10px">${q.type==="text"?`<textarea name="${q.id}" dir="auto" style="width:100%;min-height:90px;font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface);color:var(--ink)">${esc(d[q.id]||"")}</textarea>`:`<div class="yn" style="flex-direction:column;align-items:stretch">${(q.type==="truefalse"?[["True","True"],["False","False"]]:q.options.map((o,j)=>[String(j),o])).map(([v,l])=>`<label dir="auto"><input type="radio" name="${q.id}" value="${esc(v)}" ${d[q.id]===v?"checked":""}> ${esc(l)}</label>`).join("")}</div>`}</div></div>`).join("")}
+  <div class="btns"><button class="btn primary">Submit answers</button></div></form></div>`;
+}
+function examTick(){const el=document.getElementById("xtimer");if(!EX||!EX.questions||EX.done){clearInterval(EX&&EX.timer);return}const left=Math.max(0,Math.round((EX.end-Date.now())/1000));if(el){el.textContent=`${String(Math.floor(left/60)).padStart(2,"0")}:${String(left%60).padStart(2,"0")}`;el.style.color=left<60?"var(--amber)":""}if(left<=0&&!EX.sending){toast("Time is up. Submitting your answers…");examSend(true)}}
+function examDraft(){const f=document.querySelector('[data-form="examSubmit"]');if(!f||!EX)return{};const v={};EX.questions.forEach(q=>{const el=f.elements[q.id];if(!el)return;v[q.id]=el.value??""});EX.draft=v;ls.set("tl_exam_"+EX.code,JSON.stringify(v));return v}
+async function examSend(auto){if(!EX||EX.sending)return;const ans=examDraft();if(!auto){const blank=EX.questions.filter(q=>!ans[q.id]).length;if(!confirm(blank?`${blank} question(s) are unanswered. Submit anyway?`:"Submit your answers now? You cannot change them after."))return}
+  EX.sending=true;const b=document.querySelector('[data-form="examSubmit"] button.primary');if(b){b.disabled=true;b.textContent="Sending…"}
+  try{await api("examSubmit",{code:EX.code,answers:ans});ls.set("tl_exam_"+EX.code,null);EX.done=true;clearInterval(EX.timer);document.getElementById("root").innerHTML=examView()}catch(e){toast(e.message,true);EX.sending=false;if(b){b.disabled=false;b.textContent="Submit answers"}}}
+
 /* ---------- drawer ---------- */
 function drawer(html){document.getElementById("layer").innerHTML=`<div class="scrim" data-act="close"></div><aside class="drawer" role="dialog" aria-modal="true"><button class="btn ghost x" data-act="close">Close</button>${html}</aside>`;document.body.style.overflow="hidden"}
 function closeDrawer(){document.getElementById("layer").innerHTML="";document.body.style.overflow=""}
-function redrawDrawer(){const l=document.getElementById("layer");if(!l.innerHTML)return;const x=l.dataset;if(x.kind==="branch")openBranch(x.id);else if(x.kind==="ph")openPh(x.id);else if(x.kind==="task")openTask(x.id)}
+function redrawDrawer(){const l=document.getElementById("layer");if(!l.innerHTML)return;const x=l.dataset;if(x.kind==="branch")openBranch(x.id);else if(x.kind==="ph")openPh(x.id);else if(x.kind==="task")openTask(x.id);else if(x.kind==="trainee")openTrainee(x.id);else if(x.kind==="test")openTest(x.id)}
 function mark(kind,id){const l=document.getElementById("layer");l.dataset.kind=kind;l.dataset.id=id}
 
 /* ---------- events ---------- */
@@ -724,11 +891,27 @@ const A={
   profile(){profileForm()},
   approveAll(d,b){const ids=S.D.requests.filter(r=>r.status==="pending").map(r=>r.id);if(!confirm(`Approve all ${ids.length} requests and apply them?`))return;act(b,()=>api("decideRequest",{ids,approve:true}),r=>`${r.decided} requests approved`)},
   editUser(d){openUser(d.u)},
+  trF(d){trF=d.f;render()},
+  trainee(d,e){e&&e.preventDefault&&e.preventDefault();openTrainee(d.id);mark("trainee",d.id)},
+  trEdit(d){openTrainee(d.id,"edit")},
+  newTrainee(){openTrainee("","edit")},
+  padd(){document.getElementById("plist").insertAdjacentHTML("beforeend",planRow())},
+  trStatus(d,b){if(d.s==="withdrawn"&&!confirm("Withdraw this trainee? You can reopen the training later."))return;act(b,()=>api("setTraineeStatus",{id:d.id,status:d.s}),d.s==="withdrawn"?"Training withdrawn":"Training reopened").then(redrawDrawer)},
+  trActivate(d){openTrainee(d.id,"activate")},
+  newTest(){openTest("");mark("test","")},
+  test(d){openTest(d.id);mark("test",d.id)},
+  tqadd(){document.getElementById("tqlist").insertAdjacentHTML("beforeend",tqRow());const l=document.querySelectorAll("#tqlist .tl");l[l.length-1].focus()},
+  attempt(d){openAttempt(d.id)},
+  copyExam(d){const t=`Placement test: ${examLink(d.c)}\nCode: ${d.c}`;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Link and code copied"),()=>prompt("Copy this message:",t))},
+  cancelExam(d,b){if(!confirm("Cancel this test code?"))return;act(b,()=>api("cancelExam",{id:d.id}),"Test code cancelled").then(redrawDrawer)},
   resetPw(d,b){if(!confirm(`Create a new temporary password for ${d.u}?`))return;act(b,()=>api("resetPassword",{username:d.u}),r=>`New temporary password for ${r.username}: ${r.temp}`)}
 };
 document.addEventListener("click",e=>{const a=e.target.closest("[data-act]");if(!a||!A[a.dataset.act])return;if(a.tagName==="A"&&a.dataset.act!=="menu")e.preventDefault();A[a.dataset.act](a.dataset,a)});
-document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;const pos=e.target.selectionStart;render();const el=document.getElementById("q");el.focus();el.setSelectionRange(pos,pos)}});
+document.addEventListener("input",e=>{if(e.target.closest&&e.target.closest('[data-form="examSubmit"]')){examDraft();return}if(e.target.id==="q"){q=e.target.value;const pos=e.target.selectionStart;render();const el=document.getElementById("q");el.focus();el.setSelectionRange(pos,pos)}});
 document.addEventListener("change",e=>{
+  if(e.target.dataset.skill){const c=e.target;c.disabled=true;api("setTraineeSkill",{id:c.dataset.id,key:c.dataset.skill,done:c.checked}).then(load).then(()=>{if(document.getElementById("layer").dataset.kind==="trainee")openTrainee(c.dataset.id)}).catch(x=>{toast(x.message,true);c.checked=!c.checked;c.disabled=false});return}
+  if(e.target.classList.contains("tt")){const r=e.target.closest(".tq");r.querySelector(".tch").style.display=e.target.value==="choice"?"flex":"none";r.querySelector(".tf").style.display=e.target.value==="truefalse"?"block":"none"}
+  if(e.target.closest&&e.target.closest('[data-form="examSubmit"]'))examDraft();
   if(e.target.classList.contains("qt")){e.target.closest(".qrow").querySelector(".qo").style.display=e.target.value==="choice"?"block":"none"}
   if(e.target.id==="tpl"){const x=(S.D.templates||[]).find(t=>t.id===e.target.value),f=e.target.form;if(!x)return;f.title.value=x.title;f.details.value=x.details;document.getElementById("qlist").innerHTML=QS(x).map(q=>qRow(Object.assign({},q,{id:""}))).join("")}
 });
@@ -751,6 +934,15 @@ document.addEventListener("submit",async e=>{
       btn.textContent="Sending…";await api("setTaskBranch",{task_id:f.dataset.id,branch:f.dataset.b,status:"submitted",note:v._note,answers,files});closeDrawer();await load();toast("Submitted. The task leader will review it.")}catch(x){toast(x.message,true);btn.disabled=false;btn.textContent="Submit"}return}
   if(k==="profile"){const fields={};["name_ar","sap","national_id","mobile","moh_no","moh_exp","scfhs_no","scfhs_exp"].forEach(x=>fields[x]=x==="national_id"||x==="mobile"?(v[x]||"").replace(/[\s-]/g,""):(v[x]||""));const r=await act(btn,()=>api("submitProfile",{fields}),x=>x.requests?`Sent ${x.requests} update(s) for approval`:"No changes to send");if(r)closeDrawer();return}
   if(k==="req"){const r=await act(btn,()=>api("requestUpdate",{field:v.field,value:v.value,note:v.note}),"Request sent to the admin");if(r)closeDrawer();return}
+  if(k==="examStart"){const err=document.getElementById("xerr");btn.disabled=true;err.textContent="";const code=String(v.code||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+    try{const r=await api("examStart",{code});EX=Object.assign(r,{code,end:Date.now()+r.seconds_left*1000,draft:J(ls.get("tl_exam_"+code),{})});if(examCode()!==code)history.replaceState(null,"","#exam="+code);render()}catch(x){err.textContent=x.message==="Unknown action"?"Online tests open after the next platform update. Please try again later.":x.message;btn.disabled=false}return}
+  if(k==="examSubmit"){examSend(false);return}
+  if(k==="trainee"){const fields={};["name","name_ar","mobile","national_id","join_date","owner","target_branch","sap","email","moh_no","moh_exp","scfhs_no","scfhs_exp","notes"].forEach(x=>{if(v[x]!==undefined)fields[x]=x==="mobile"||x==="national_id"?String(v[x]).replace(/[\s-]/g,""):v[x]});fields.plan=readPlan();const r=await act(btn,()=>api("saveTrainee",{id:f.dataset.id||null,fields}),"Trainee saved");if(r){openTrainee(r.id);mark("trainee",r.id)}return}
+  if(k==="trnote"){const r=await act(btn,()=>api("addTraineeNote",{trainee_id:f.dataset.id,kind:v.kind,rating:v.rating,text:v.text}),"Note added");if(r)openTrainee(f.dataset.id);return}
+  if(k==="issue"){const r=await act(btn,()=>api("issueExam",{trainee_id:f.dataset.id,test_id:v.test_id,hours:v.hours}),x=>`Test code ${x.code} created. Send it to the trainee.`);if(r)openTrainee(f.dataset.id);return}
+  if(k==="activate"){const r=await act(btn,()=>api("activateTrainee",{id:f.dataset.id,branch:v.branch,force:!!v.force}),x=>x.username?`Activated. Login ${x.username} · temporary password ${x.temp}`:"Activated. Add a work email to create the login.");if(r){openTrainee(f.dataset.id);if(r.username)setTimeout(()=>alert(`Login created for the new pharmacist:\n\nUsername: ${r.username}\nTemporary password: ${r.temp}\n\nIt also shows on the Users page until they set their own.`),200)}return}
+  if(k==="test"){const r=await act(btn,()=>api("saveTest",{test:{id:f.dataset.id||null,title:v.title,details:v.details,minutes:v.minutes,pass_mark:v.pass_mark,questions:readTq(),active:v.active===undefined?undefined:!!v.active}}),"Test saved");if(r){trF="tests";closeDrawer();render()}return}
+  if(k==="grade"){const grades={};[...f.querySelectorAll("input[type=number]")].forEach(i=>grades[i.name]=i.value);const r=await act(btn,()=>api("gradeExam",{id:f.dataset.id,grades}),x=>x.score_pct?`Graded: ${x.score_pct}%`:"Grades saved. Some answers still need points.");if(r)openAttempt(f.dataset.id);return}
   if(k==="user"){const r=await act(btn,()=>api("saveUser",{username:v.username,display_name:v.display_name,role:v.role,pharm_id:v.pharm_id,active:v.active===undefined?undefined:!!v.active}),x=>x.temp?`User created. Temporary password: ${x.temp}`:"User saved");if(r)closeDrawer();return}
 });
 render();
