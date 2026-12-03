@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Task Leaders">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: right-side navy rail (RTL) + content column; on phones the rail becomes a bottom tab bar. */
 /* Look: United Pharmacy navy (#040f45 from the logo) as the luxury ground; the logo's three ribbons
@@ -477,7 +477,7 @@ html[dir=rtl] input[type=date],html[dir=rtl] input[type=tel],html[dir=rtl] input
 .palo{display:flex;align-items:center;gap:10px;padding:8px;border:0;background:none;border-radius:10px;cursor:pointer;text-align:start;color:var(--ink)}
 .palo:hover,.palo.on{background:var(--surface-2)}
 .palo i{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 1px 3px rgba(0,0,0,.2)}
-.palo span{flex:1;font-size:14px}.palo b{color:var(--brand)}
+.palo span{flex:1;font-size:14px;line-height:1.25}.pald{display:block;font-size:11px;color:var(--muted)}.palo b{color:var(--brand)}
 
 /* interface polish */
 .mark-img,.mbrand img{mix-blend-mode:normal!important}
@@ -551,6 +551,153 @@ main.enter .donut-wrap svg{animation:tlspinIn .9s .15s cubic-bezier(.2,.8,.2,1) 
 @media (prefers-reduced-motion: reduce){.live-logo,.spin,#busyLogo.on,#busyLogo.on::after{animation-duration:6s!important}main.enter *{animation:none!important}}
 
 .theme-btn.spin svg{animation:tlspin .8s linear infinite}@keyframes tlspin{to{transform:rotate(360deg)}}
+
+/* ===== personalities per palette (data-pal) ===== */
+:root{--serif:"Fraunces","IBM Plex Sans Arabic",Georgia,serif}
+html[dir=rtl]{--serif:"IBM Plex Sans Arabic",Georgia,serif}
+/* --- Ocean sky: fluid, round, airy --- */
+:root[data-pal=sky]{--ground:radial-gradient(80% 60% at 100% 0%,rgba(52,193,239,.12),transparent 60%),radial-gradient(70% 60% at 0% 100%,rgba(22,144,196,.08),transparent 60%),#f3f8fc}
+:root[data-pal=sky] .card,:root[data-pal=sky] .tile,:root[data-pal=sky] .step{border-radius:28px;border:0;box-shadow:0 24px 48px -30px rgba(22,144,196,.45),0 2px 6px rgba(22,144,196,.05)}
+:root[data-pal=sky] .rail{background:linear-gradient(180deg,#f7fbfe,#eef7fc)}
+:root[data-pal=sky] .rail .nav a{border-radius:999px;padding:7px 10px}
+:root[data-pal=sky] .rail .nav a .ni{border-radius:50%}
+:root[data-pal=sky] .rail .nav a.on{background:linear-gradient(90deg,var(--brand),var(--brand-2))!important;color:#fff!important}
+:root[data-pal=sky] .rail .nav a.on::after{display:none}
+:root[data-pal=sky] .rail .nav a.on .ni{background:rgba(255,255,255,.22);color:#fff;box-shadow:none}
+:root[data-pal=sky] .hero.card{border-radius:36px!important;background:radial-gradient(60% 120% at 85% 0%,rgba(255,255,255,.28),transparent 60%),radial-gradient(50% 90% at 0% 100%,rgba(4,15,69,.22),transparent 60%),linear-gradient(120deg,#1690c4,#34c1ef)!important}
+:root[data-pal=sky] .hero .stat{background:rgba(255,255,255,.12);border-radius:22px;padding:12px 16px!important;margin:4px;border:0!important}
+:root[data-pal=sky] .hero .stat .n{font-weight:500}
+:root[data-pal=sky] .btn{border-radius:999px}
+:root[data-pal=sky] .btn.primary{background:linear-gradient(90deg,var(--brand),var(--brand-2))}
+:root[data-pal=sky] .nav svg,:root[data-pal=sky] .m-btn svg{stroke-width:1.8}
+:root[data-pal=sky] .theme-btn,:root[data-pal=sky] .who{border:0;box-shadow:0 10px 24px -16px rgba(22,144,196,.6)}
+/* --- Navy minimal: editorial, serif, sharp --- */
+:root[data-pal=navymin]{--ground:#f7f7f4;--glass:#fff;--line:#e4e4de}
+:root[data-pal=navymin] .topbar h2{font-family:var(--serif);font-weight:500;font-size:40px;letter-spacing:-.02em}
+:root[data-pal=navymin] .card h3{font-family:var(--body);text-transform:uppercase;font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--muted)}
+html[dir=rtl][data-pal=navymin] .card h3{text-transform:none;letter-spacing:0;font-size:14px}
+:root[data-pal=navymin] .card h3 .sub{text-transform:none;letter-spacing:0}
+:root[data-pal=navymin] .card,:root[data-pal=navymin] .tile,:root[data-pal=navymin] .step,:root[data-pal=navymin] .tbl-wrap{border-radius:4px;box-shadow:none;border:1px solid var(--line)}
+:root[data-pal=navymin] .tile:hover,:root[data-pal=navymin] button.card.task:hover{transform:none;border-color:var(--ink)}
+:root[data-pal=navymin] .rail{background:var(--glass);border-inline-end:1px solid var(--line)}
+:root[data-pal=navymin] .rail .nav a{border-radius:0;padding:12px 12px}
+:root[data-pal=navymin] .rail .nav a .ni,:root[data-pal=navymin] .rail .nav a.on .ni{background:none!important;box-shadow:none!important;color:var(--muted);width:24px}
+:root[data-pal=navymin] .rail .nav a.on{background:none!important;color:var(--ink)!important;font-weight:700}
+:root[data-pal=navymin] .rail .nav a.on .ni{color:var(--ink)}
+:root[data-pal=navymin] .rail .nav a.on::after{background:var(--ink);width:2px;inset-inline-start:-18px;top:10%;bottom:10%;border-radius:0}
+:root[data-pal=navymin] .rail .nav a:hover .ni{transform:none}
+:root[data-pal=navymin] .nav svg{stroke-width:1.4}
+:root[data-pal=navymin] .hero.card{background:var(--glass)!important;color:var(--ink)!important;border-radius:4px!important;border:1px solid var(--line)!important;border-top:3px solid var(--ink)!important;box-shadow:none!important}
+:root[data-pal=navymin] .hero.card::after{display:none}
+:root[data-pal=navymin] .hero .stat{border-inline-start:1px solid var(--line)!important}
+:root[data-pal=navymin] .hero .stat:first-child{border-inline-start:0!important}
+:root[data-pal=navymin] .hero .stat .n{font-family:var(--serif);font-weight:500;color:var(--ink)!important;font-size:54px}
+:root[data-pal=navymin] .hero .stat .n em{color:var(--muted)}
+:root[data-pal=navymin] .hero .stat .l{color:var(--muted)!important;text-transform:uppercase;font-size:11px;letter-spacing:.14em}
+html[dir=rtl][data-pal=navymin] .hero .stat .l{text-transform:none;letter-spacing:0;font-size:13px}
+:root[data-pal=navymin] .btn,:root[data-pal=navymin] .chip,:root[data-pal=navymin] .search{border-radius:4px}
+:root[data-pal=navymin] .btn.primary{background:var(--ink);color:var(--glass)}
+:root[data-pal=navymin] .theme-btn{border-radius:4px;box-shadow:none}
+:root[data-pal=navymin] .who{border-radius:4px;box-shadow:none}
+:root[data-pal=navymin] .live-logo{animation-duration:14s,0s}
+/* --- Deep teal: emerald luxe with gold --- */
+:root[data-pal=deepteal]{--lux:#d4af6a;--hair:linear-gradient(120deg,rgba(212,175,106,.7),rgba(212,175,106,.15) 45%,rgba(14,138,147,.1) 60%,rgba(212,175,106,.55))}
+:root[data-pal=deepteal] .topbar h2{font-family:var(--serif);font-weight:600;font-style:italic;letter-spacing:-.01em}
+html[dir=rtl][data-pal=deepteal] .topbar h2{font-style:normal}
+:root[data-pal=deepteal] .card h3{font-family:var(--serif);font-weight:600}
+:root[data-pal=deepteal] .rail{background:radial-gradient(120% 50% at 0% 0%,rgba(212,175,106,.16),transparent 60%),linear-gradient(180deg,#0a4a52,#063c45 60%,#042f36)}
+:root[data-pal=deepteal] .rail .nav a .ni{background:none;border:1px solid color-mix(in srgb,var(--lux) 70%,transparent);border-radius:50%;color:var(--lux)}
+:root[data-pal=deepteal] .rail .nav a.on{background:rgba(212,175,106,.1)!important;box-shadow:inset 0 0 0 1px rgba(212,175,106,.25)!important}
+:root[data-pal=deepteal] .rail .nav a.on .ni{background:linear-gradient(135deg,#f0d59a,#b8893a);color:#063c45;border-color:transparent;box-shadow:0 6px 18px rgba(212,175,106,.35)}
+:root[data-pal=deepteal] .rail .nav a.on::after{background:var(--lux)}
+:root[data-pal=deepteal] .nav svg{stroke-width:1.5}
+:root[data-pal=deepteal] .hero.card{background:repeating-linear-gradient(135deg,rgba(212,175,106,.06) 0 1px,transparent 1px 14px),radial-gradient(70% 120% at 100% 0%,rgba(46,196,166,.3),transparent 60%),linear-gradient(135deg,#0a4a52,#042f36)!important}
+:root[data-pal=deepteal] .hero.card::before{background:linear-gradient(120deg,var(--lux),transparent 40%,transparent 60%,var(--lux))!important}
+:root[data-pal=deepteal] .hero .stat .n{font-family:var(--serif);font-weight:500}
+:root[data-pal=deepteal] .hero .stat .n em{color:var(--lux)}
+:root[data-pal=deepteal] .hero .stat{border-inline-start-color:rgba(212,175,106,.25)!important}
+:root[data-pal=deepteal] .btn.primary{background:linear-gradient(135deg,#0a4a52,#063c45);color:#f0d59a;box-shadow:inset 0 0 0 1px rgba(212,175,106,.5)}
+:root[data-pal=deepteal] .avatar,:root[data-pal=deepteal] .m-btn.m-av{background:linear-gradient(135deg,#f0d59a,#b8893a)!important;color:#063c45}
+/* --- Navy & amber: royal gold, diamond icons --- */
+:root[data-pal=amber]{--lux:#f2b84b;--hair:linear-gradient(120deg,rgba(252,165,26,.75),rgba(252,165,26,.12) 45%,rgba(4,15,69,.06) 60%,rgba(252,165,26,.6))}
+:root[data-pal=amber] .rail{background:radial-gradient(90% 40% at 50% 0%,rgba(252,165,26,.18),transparent 70%),linear-gradient(180deg,#0a1c6e,#040f45 60%)}
+:root[data-pal=amber] .rail .nav a{gap:14px}
+:root[data-pal=amber] .rail .nav a .ni{border-radius:7px;transform:rotate(45deg) scale(.86);background:rgba(252,165,26,.12);border:1px solid rgba(252,165,26,.45);color:var(--lux)}
+:root[data-pal=amber] .rail .nav a .ni svg{transform:rotate(-45deg) scale(1.1)}
+:root[data-pal=amber] .rail .nav a:hover .ni{transform:rotate(135deg) scale(.9)}
+:root[data-pal=amber] .rail .nav a:hover .ni svg{transform:rotate(-135deg) scale(1.1)}
+:root[data-pal=amber] .rail .nav a .ni svg{transition:transform .3s}
+:root[data-pal=amber] .rail .nav a.on .ni{background:linear-gradient(135deg,#ffd27a,#e58b0b);color:#040f45;border-color:transparent;box-shadow:0 6px 18px rgba(252,165,26,.45)}
+:root[data-pal=amber] .rail .nav a.on{background:rgba(252,165,26,.08)!important}
+:root[data-pal=amber] .rail .nav a.on::after{background:linear-gradient(180deg,#ffd27a,#e58b0b)}
+:root[data-pal=amber] .hero.card{background:radial-gradient(60% 120% at 100% 0%,rgba(252,165,26,.28),transparent 60%),radial-gradient(50% 100% at 0% 100%,rgba(235,107,18,.18),transparent 60%),linear-gradient(135deg,#0a1c6e,#040f45)!important}
+:root[data-pal=amber] .hero .stat .n{background:linear-gradient(180deg,#ffe2a6,#f2a51a);-webkit-background-clip:text;background-clip:text;color:transparent!important;font-weight:400}
+:root[data-pal=amber] .hero .stat .n em{color:#ffd27a;-webkit-text-fill-color:#ffd27a}
+:root[data-pal=amber] .topbar h2{position:relative;padding-bottom:6px}
+:root[data-pal=amber] .topbar h2::after{content:"";position:absolute;inset-inline-start:0;bottom:0;width:44px;height:3px;border-radius:3px;background:linear-gradient(90deg,#ffd27a,#e58b0b)}
+:root[data-pal=amber] .btn.primary{background:linear-gradient(135deg,#ffd27a,#e58b0b);color:#040f45;box-shadow:0 10px 22px -12px rgba(229,139,11,.8)}
+:root[data-pal=amber] .avatar,:root[data-pal=amber] .m-btn.m-av{background:linear-gradient(135deg,#ffd27a,#e58b0b)!important;color:#040f45}
+/* --- Sunset orange: warm, bold, bento --- */
+:root[data-pal=sunset]{--ground:radial-gradient(70% 60% at 100% 0%,rgba(252,165,26,.12),transparent 60%),#fbf7f2;--glass:#fff}
+:root[data-pal=sunset] .topbar h2{font-weight:800;letter-spacing:-.025em}
+:root[data-pal=sunset] .card h3{font-weight:800;letter-spacing:-.01em}
+:root[data-pal=sunset] .card,:root[data-pal=sunset] .tile,:root[data-pal=sunset] .step{border-radius:24px;border:0;box-shadow:0 1px 0 rgba(212,95,16,.06),0 16px 32px -24px rgba(212,95,16,.35)}
+:root[data-pal=sunset] .ana>.card:nth-child(3n+1){box-shadow:inset 0 4px 0 #fca51a,0 16px 32px -24px rgba(212,95,16,.35)}
+:root[data-pal=sunset] .ana>.card:nth-child(3n+2){box-shadow:inset 0 4px 0 #eb6b12,0 16px 32px -24px rgba(212,95,16,.35)}
+:root[data-pal=sunset] .ana>.card:nth-child(3n){box-shadow:inset 0 4px 0 #34c1ef,0 16px 32px -24px rgba(212,95,16,.35)}
+:root[data-pal=sunset] .rail{background:#fffaf5}
+:root[data-pal=sunset] .rail .nav a .ni{border-radius:14px;color:#fff;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 60%,#7a2a00));box-shadow:0 6px 14px -6px color-mix(in srgb,var(--c) 70%,transparent)}
+:root[data-pal=sunset] .rail .nav a.on{background:color-mix(in srgb,var(--brand) 12%,transparent)!important;color:#8a3a06!important;font-weight:700}
+:root[data-pal=sunset] .rail .nav a.on .ni{transform:scale(1.08)}
+:root[data-pal=sunset] .rail .nav a.on::after{background:var(--brand);width:4px}
+:root[data-pal=sunset] .nav svg{stroke-width:2.3}
+:root[data-pal=sunset] .hero.card{border-radius:30px!important;background:radial-gradient(70% 120% at 100% 0%,rgba(255,220,150,.45),transparent 55%),linear-gradient(120deg,#d45f10,#fca51a)!important}
+:root[data-pal=sunset] .hero .stat .n{font-weight:700;letter-spacing:-.03em}
+:root[data-pal=sunset] .hero .stat .n em{color:#fff3df}
+:root[data-pal=sunset] .btn{border-radius:14px;font-weight:700}
+:root[data-pal=sunset] .btn.primary{background:linear-gradient(135deg,#eb6b12,#fca51a);box-shadow:0 10px 22px -12px rgba(235,107,18,.8)}
+:root[data-pal=sunset] .theme-btn{border-radius:14px}
+/* dark mode adjustments for the light-railed personalities */
+:root[data-pal=sky][data-theme=dark] .rail,:root[data-pal=sunset][data-theme=dark] .rail,:root[data-pal=navymin][data-theme=dark] .rail{background:#171a21}
+@media (prefers-color-scheme: dark){:root[data-pal=sky]:not([data-theme=light]) .rail,:root[data-pal=sunset]:not([data-theme=light]) .rail,:root[data-pal=navymin]:not([data-theme=light]) .rail{background:#171a21}}
+:root[data-pal=navymin][data-theme=dark]{--ground:#121316;--glass:#1a1b1f;--line:rgba(255,255,255,.09)}
+@media (prefers-color-scheme: dark){:root[data-pal=navymin]:not([data-theme=light]){--ground:#121316;--glass:#1a1b1f;--line:rgba(255,255,255,.09)}}
+:root[data-pal=sky][data-theme=dark],:root[data-pal=sunset][data-theme=dark]{--ground:#15171c;--glass:#1d2026}
+@media (prefers-color-scheme: dark){:root[data-pal=sky]:not([data-theme=light]),:root[data-pal=sunset]:not([data-theme=light]){--ground:#15171c;--glass:#1d2026}}
+:root[data-pal=sunset][data-theme=dark] .rail .nav a.on{color:#ffd0a8!important}
+@media (prefers-color-scheme: dark){:root[data-pal=sunset]:not([data-theme=light]) .rail .nav a.on{color:#ffd0a8!important}}
+:root[data-pal=sky][data-theme=dark] .hero.card{background:linear-gradient(120deg,#123a52,#17506b)!important}
+:root[data-pal=sunset][data-theme=dark] .hero.card{background:linear-gradient(120deg,#4a2410,#5c3412)!important}
+@media (prefers-color-scheme: dark){:root[data-pal=sky]:not([data-theme=light]) .hero.card{background:linear-gradient(120deg,#123a52,#17506b)!important}:root[data-pal=sunset]:not([data-theme=light]) .hero.card{background:linear-gradient(120deg,#4a2410,#5c3412)!important}}
+/* phone bottom bar keeps each personality's icon shape */
+@media (max-width:760px){
+ :root[data-pal=sky] .rail .nav a,:root[data-pal=navymin] .rail .nav a{padding:4px 6px 5px;border-radius:0;background:none!important}
+ :root[data-pal=sky] .rail .nav a.on{background:none!important}
+ :root[data-pal=sky] .rail .nav a.on .ni{background:linear-gradient(135deg,var(--brand),var(--brand-2));width:44px;height:44px;margin-top:-8px}
+ :root[data-pal=sky] .rail .nav a.on .nl{color:var(--brand)!important}
+ :root[data-pal=navymin] .rail .nav a.on .ni{width:24px;transform:none}
+ :root[data-pal=navymin] .rail .nav a .nl{color:var(--muted)}
+ :root[data-pal=navymin] .rail .nav a.on .nl{color:var(--ink);border-bottom:2px solid var(--ink)}
+ :root[data-pal=navymin] .rail .nav a.on::after{display:none}
+ :root[data-pal=amber] .rail .nav a .ni{width:32px;height:32px}
+ :root[data-pal=amber] .rail .nav a.on .ni{width:34px;height:34px;transform:rotate(45deg) translateY(-2px)}
+ :root[data-pal=deepteal] .rail .nav a .ni{width:34px;height:34px}
+ :root[data-pal=deepteal] .rail .nav a.on .ni{width:38px;height:38px}
+ :root[data-pal=sunset] .rail .nav a.on{background:none!important}
+ :root[data-pal=sunset] .rail .nav a.on .ni{width:46px}
+ :root[data-pal=sunset] .rail .nav a .nl,:root[data-pal=sky] .rail .nav a .nl{color:var(--muted)}
+ :root[data-pal=sunset] .rail .nav a.on .nl{color:#c4560e}
+ :root[data-pal=navymin] .mbrand{background:var(--glass);color:var(--ink);border-bottom:1px solid var(--line)}
+ :root[data-pal=navymin] .m-btn{border-color:var(--line);background:none;color:var(--ink)}
+ :root[data-pal=deepteal] .mbrand{background:linear-gradient(135deg,#0a4a52,#042f36)}
+ :root[data-pal=amber] .mbrand{background:linear-gradient(135deg,#0a1c6e,#040f45);box-shadow:inset 0 -1px 0 rgba(252,165,26,.4)}
+ :root[data-pal=sunset] .mbrand{background:linear-gradient(120deg,#d45f10,#fca51a)}
+ :root[data-pal=sky] .mbrand{background:linear-gradient(120deg,#1690c4,#34c1ef)}
+ :root[data-pal=sky] .m-btn,:root[data-pal=sunset] .m-btn{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.3);color:#fff}
+ :root[data-pal=sky] .m-btn.m-av,:root[data-pal=sunset] .m-btn.m-av{background:#fff;color:var(--brand)}
+ :root[data-pal=sky] .mbrand small,:root[data-pal=sunset] .mbrand small{color:rgba(255,255,255,.8)}
+ :root[data-pal=sky] .mbrand,:root[data-pal=sunset] .mbrand{color:#fff}
+}
 </style>
 </head>
 <body>
@@ -645,7 +792,7 @@ const AR={
 "No trainees yet. Use “Add trainee” to start an onboarding.":"لا يوجد متدربون. استخدم \"إضافة متدرب\" لبدء التأهيل.","Search by name, branch or owner…":"ابحث بالاسم أو الفرع أو المسؤول…",
 "Al Haqu":"الحقو","Ad Darb":"الدرب","Samtah":"صامطة","Abu Arish":"أبو عريش","Al Aridah":"العارضة","Jazan (Airport)":"جازان (المطار)","Ahad Al Masarihah":"أحد المسارحة","Farasan":"فرسان","Al Qahmah (Asir)":"القحمة (عسير)","Sabya":"صبيا","Al Khalidiyah":"الخالدية","Al Rawdah":"الروضة","Baish":"بيش","Al Darb":"الدرب","Sharurah":"شرورة",
 "More":"المزيد",
-"Branch number":"رقم الفرع","Move up":"لأعلى","Refresh":"تحديث","Colour palette":"باليت الألوان","No open tasks":"لا توجد مهام مفتوحة","Progress shows here once a task is sent to branches.":"هيظهر التقدم هنا أول ما تتبعت مهمة للفروع.","Light mode":"الوضع الفاتح","Dark mode":"الوضع الداكن","Change password":"تغيير كلمة المرور","Sign out":"تسجيل الخروج","Account":"الحساب","Install app":"تثبيت التطبيق","Classic navy":"كحلي كلاسيك","Soft teal":"تركواز هادي","Ocean sky":"سماوي","Navy minimal":"كحلي بسيط","Deep teal":"تركواز غامق","Navy & amber":"كحلي وذهبي","Sunset orange":"برتقالي الغروب","Matches the United Pharmacy logo colours":"من ألوان لوجو المتحدة","Move down":"لأسفل","Always included":"موجود دائماً","Options: the branches you choose below":"الاختيارات: الفروع اللي هتحددها تحت",
+"Branch number":"رقم الفرع","Move up":"لأعلى","Refresh":"تحديث","Colour palette":"باليت الألوان","Glass & glow":"زجاج ولمعان","Calm & flat":"هادي وبسيط","Fluid & round":"ناعم ودائري","Editorial & serif":"كلاسيكي بخط سيريف","Emerald & gold":"تركواز وذهبي","Royal diamonds":"ملكي بأيقونات ماسية","Warm & bold":"دافئ وجريء","No open tasks":"لا توجد مهام مفتوحة","Progress shows here once a task is sent to branches.":"هيظهر التقدم هنا أول ما تتبعت مهمة للفروع.","Light mode":"الوضع الفاتح","Dark mode":"الوضع الداكن","Change password":"تغيير كلمة المرور","Sign out":"تسجيل الخروج","Account":"الحساب","Install app":"تثبيت التطبيق","Classic navy":"كحلي كلاسيك","Soft teal":"تركواز هادي","Ocean sky":"سماوي","Navy minimal":"كحلي بسيط","Deep teal":"تركواز غامق","Navy & amber":"كحلي وذهبي","Sunset orange":"برتقالي الغروب","Matches the United Pharmacy logo colours":"من ألوان لوجو المتحدة","Move down":"لأسفل","Always included":"موجود دائماً","Options: the branches you choose below":"الاختيارات: الفروع اللي هتحددها تحت",
 "Escape":"Escape"
 };
 const ARX=[
@@ -684,8 +831,8 @@ const langBtn=()=>`<button class="theme-btn lang-btn" data-act="lang" title="${L
 
 /* ---------- theme ---------- */
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
-const PALS=[["classic","Classic navy","classic","",["#040f45","#2ec4a6"]],["soft","Soft teal","soft","",["#0e8a93","#34c1ef"]],["sky","Ocean sky","soft","sky",["#1690c4","#34c1ef"]],["navymin","Navy minimal","soft","navymin",["#040f45","#34c1ef"]],["deepteal","Deep teal","classic","deepteal",["#063c45","#2ec4a6"]],["amber","Navy & amber","classic","amber",["#040f45","#fca51a"]],["sunset","Sunset orange","soft","sunset",["#d45f10","#fca51a"]]];
-function applyPal(id){const P=PALS.find(x=>x[0]===id)||PALS[0],h=document.documentElement;h.dataset.style=P[2];if(P[3])h.dataset.accent=P[3];else delete h.dataset.accent}
+const PALS=[["classic","Classic navy","classic","",["#040f45","#2ec4a6"],"Glass & glow"],["soft","Soft teal","soft","",["#0e8a93","#34c1ef"],"Calm & flat"],["sky","Ocean sky","soft","sky",["#1690c4","#34c1ef"],"Fluid & round"],["navymin","Navy minimal","soft","navymin",["#040f45","#34c1ef"],"Editorial & serif"],["deepteal","Deep teal","classic","deepteal",["#063c45","#2ec4a6"],"Emerald & gold"],["amber","Navy & amber","classic","amber",["#040f45","#fca51a"],"Royal diamonds"],["sunset","Sunset orange","soft","sunset",["#d45f10","#fca51a"],"Warm & bold"]];
+function applyPal(id){const P=PALS.find(x=>x[0]===id)||PALS[0],h=document.documentElement;h.dataset.style=P[2];h.dataset.pal=P[0];if(P[3])h.dataset.accent=P[3];else delete h.dataset.accent}
 function acctPop(btn){let el=document.getElementById("acctpop");if(el){el.remove();return}document.getElementById("palpop")?.remove();const me=S.D.me,row=(act,ic,lb,extra="")=>`<button type="button" class="palo" data-act="${act}"><i class="aic">${I(ic)}</i><span>${T(lb)}</span>${extra}</button>`;
  el=document.createElement("div");el.id="acctpop";el.className="palpop acctpop";el.innerHTML=`<div class="acch"><span class="avatar">${esc((me.name||"?").trim()[0]||"?")}</span><div><b>${esc(me.name)}</b><small>${T({admin:"Platform admin",leader:"Task leader",pharmacist:"Pharmacist"}[role()])}</small></div></div>`+
  row("lang",'<path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c0 4-3 8-7 9"/><path d="M13 21l4-9 4 9M14.5 18h5"/>',LANG==="ar"?"English":"العربية")+
@@ -697,7 +844,7 @@ function acctPop(btn){let el=document.getElementById("acctpop");if(el){el.remove
  placePop(el,btn,"[data-act=acct]")}
 function placePop(el,btn,keep){document.body.appendChild(el);const r=btn.getBoundingClientRect(),w=el.offsetWidth;el.style.top=(r.bottom+8)+"px";el.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+"px";setTimeout(()=>{const off=e=>{const inside=e.target.closest("#"+el.id);if(!inside&&e.target.closest(keep))return;if(!inside||e.target.closest("[data-act]")){setTimeout(()=>el.remove());document.removeEventListener("click",off,true)}};document.addEventListener("click",off,true)})}
 function emptyTasks(){return`<div class="emptyx"><i>${I('<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>')}</i><b>${T("No open tasks")}</b><span>${T("Progress shows here once a task is sent to branches.")}</span>${role()!=="pharmacist"?`<button class="btn primary sm" data-act="newTask">+ ${T("New task")}</button>`:""}</div>`}
-function palPop(btn){let el=document.getElementById("palpop");if(el){el.remove();return}const cur=ls.get("pal")||(ls.get("style")==="soft"?"soft":"classic");el=document.createElement("div");el.id="palpop";el.className="palpop";el.innerHTML=`<div class="palh">${T("Colour palette")}<small>${T("Matches the United Pharmacy logo colours")}</small></div>`+PALS.map(P=>`<button type="button" class="palo${P[0]===cur?" on":""}" data-act="pal" data-id="${P[0]}"><i style="background:linear-gradient(135deg,${P[4][0]} 50%,${P[4][1]} 50%)"></i><span>${T(P[1])}</span>${P[0]===cur?"<b>✓</b>":""}</button>`).join("");placePop(el,btn.closest("#acctpop")?document.querySelector("[data-act=acct]"):btn,"[data-act=style]")}
+function palPop(btn){let el=document.getElementById("palpop");if(el){el.remove();return}const cur=ls.get("pal")||(ls.get("style")==="soft"?"soft":"classic");el=document.createElement("div");el.id="palpop";el.className="palpop";el.innerHTML=`<div class="palh">${T("Colour palette")}<small>${T("Matches the United Pharmacy logo colours")}</small></div>`+PALS.map(P=>`<button type="button" class="palo${P[0]===cur?" on":""}" data-act="pal" data-id="${P[0]}"><i style="background:linear-gradient(135deg,${P[4][0]} 50%,${P[4][1]} 50%)"></i><span>${T(P[1])}<small class="pald">${T(P[5]||"")}</small></span>${P[0]===cur?"<b>✓</b>":""}</button>`).join("");placePop(el,btn.closest("#acctpop")?document.querySelector("[data-act=acct]"):btn,"[data-act=style]")}
 (()=>{const t=ls.get("theme");if(t)document.documentElement.dataset.theme=t;const st=ls.get("style");applyPal(ls.get("pal")||(st==="soft"?"soft":"classic"))})();
 
 /* ---------- API ---------- */
