@@ -360,6 +360,17 @@ td .btns{flex-wrap:nowrap}
 .btn svg{width:15px;height:15px;vertical-align:-3px}
 @media (max-width:700px){.hide-sm{display:none}}
 .nav-more{display:none!important}
+/* colored, animated sidebar (desktop) */
+.rail .nav a{transition:background .2s,color .2s,transform .2s}
+.rail .nav a .ni{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:11px;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);transition:transform .3s cubic-bezier(.3,1.6,.5,1),background .2s,box-shadow .2s,color .2s}
+.rail .nav a .ni svg{width:19px;height:19px}
+.rail .nav a:hover{transform:translateX(3px)}
+html[dir=rtl] .rail .nav a:hover{transform:translateX(-3px)}
+.rail .nav a:hover .ni{transform:scale(1.1) rotate(-6deg);background:color-mix(in srgb,var(--c) 28%,transparent)}
+.rail .nav a:active .ni{transform:scale(.9)}
+.rail .nav a.on .ni{color:#fff;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#081a70));box-shadow:0 6px 16px color-mix(in srgb,var(--c) 45%,transparent)}
+.rail .nav a.on{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 35%,transparent)!important;background:color-mix(in srgb,var(--c) 12%,transparent)!important}
+
 @media (max-width:760px){
  .rail .nav{justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;gap:2px;
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 28px),transparent 100%)}
@@ -369,6 +380,10 @@ td .btns{flex-wrap:nowrap}
  .rail .nav a .ni svg{width:20px;height:20px}
  .rail .nav a .nl{transition:color .2s;color:color-mix(in srgb,#fff 70%,transparent)}
  .rail .nav a:active .ni{transform:scale(.88)}
+ .rail .nav a.on{background:none!important;box-shadow:none!important}
+ .rail .nav a:hover,html[dir=rtl] .rail .nav a:hover{transform:none}
+ .rail .nav a:hover .ni{transform:none;background:color-mix(in srgb,var(--c) 16%,transparent)}
+ .rail .nav a.on:hover .ni{transform:translateY(-3px);background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#081a70))}
  .rail .nav a.on .ni{width:52px;color:#fff;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#081a70));box-shadow:0 6px 16px color-mix(in srgb,var(--c) 45%,transparent);transform:translateY(-3px)}
  .rail .nav a.on .nl{color:#fff;font-weight:700}
  .rail .nav a .count{top:-2px}
