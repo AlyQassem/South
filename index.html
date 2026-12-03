@@ -364,7 +364,14 @@ td .btns{flex-wrap:nowrap}
  .rail .nav{justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;gap:2px;
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 28px),transparent 100%)}
  .rail .nav::-webkit-scrollbar{display:none}
- .rail .nav a{flex:0 0 auto;min-width:76px;padding:6px 8px;scroll-snap-align:center;white-space:nowrap}
+ .rail .nav a{flex:0 0 auto;min-width:76px;padding:4px 6px 5px;scroll-snap-align:center;white-space:nowrap;background:none!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent;gap:3px}
+ .rail .nav a .ni{display:grid;place-items:center;width:40px;height:32px;border-radius:12px;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);transition:transform .25s cubic-bezier(.3,1.6,.5,1),background .2s,box-shadow .2s,color .2s}
+ .rail .nav a .ni svg{width:20px;height:20px}
+ .rail .nav a .nl{transition:color .2s;color:color-mix(in srgb,#fff 70%,transparent)}
+ .rail .nav a:active .ni{transform:scale(.88)}
+ .rail .nav a.on .ni{width:52px;color:#fff;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#081a70));box-shadow:0 6px 16px color-mix(in srgb,var(--c) 45%,transparent);transform:translateY(-3px)}
+ .rail .nav a.on .nl{color:#fff;font-weight:700}
+ .rail .nav a .count{top:-2px}
 }
 .lang-btn{font-weight:700;font-size:16px;font-family:"IBM Plex Sans Arabic",var(--body);background:var(--glass,transparent);border:1px solid var(--line)}
 html[dir=rtl]{--body:"IBM Plex Sans Arabic","Inter",system-ui,sans-serif;--display:"IBM Plex Sans Arabic","Sora",system-ui,sans-serif}
@@ -552,6 +559,7 @@ const PILL={pending:"mute",submitted:"info",accepted:"ok",returned:"bad"};
 /* ---------- icons ---------- */
 const I=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const ICON={home:I('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'),branches:I('<path d="M4 21V8l8-5 8 5v13"/><path d="M10 21v-6h4v6M12 8v4M10 10h4"/>'),pharmacists:I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'),tasks:I('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9l2 2 4-4M8 16h8"/>'),approvals:I('<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>'),users:I('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 3 2.6 3.5 5.2"/>'),folder:I('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),file:I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>'),scorecard:I('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),training:I('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5M22 9v6"/>'),out:I('<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H4"/>')};
+const NAVC={home:"#2ec4a6",branches:"#34c1ef",pharmacists:"#fca51a",tasks:"#ff7a59",scorecard:"#f5c84c",training:"#4ade80",approvals:"#7aa2ff",users:"#c39bff"};
 function views(){const v=[["home","Overview"],["branches",isPh()?"My Branch":"Branches"]];if(!isPh())v.push(["pharmacists","Pharmacists"]);v.push(["tasks","Tasks"]);if(!isPh())v.push(["scorecard","Scorecard"]);if(!isPh()||(S.D.trainees||[]).length)v.push(["training","Training"]);if(isAdmin())v.push(["approvals","Approvals"],["users","Users"]);return v}
 function route(){const h=location.hash.slice(1);return views().some(v=>v[0]===h)?h:"home"}
 
@@ -570,7 +578,7 @@ function render(){
   if(hasPh()&&!S.askedProfile){S.askedProfile=true;const me=P(S.D.me.pharm_id);if(missingProfile(me)&&!S.D.requests.some(r=>r.status==="pending"))setTimeout(profileForm,300)}
   root.innerHTML=`<div class="app${collapsed?" collapsed":""}"><aside class="rail"><div class="mark"><img src="${LOGO}" alt="" class="mark-img"><div><h1>Task Leaders</h1><small>Jazan</small></div></div>
   <nav class="nav">${(()=>{const vs=views(),cnt=k=>k==="approvals"?pendReq:k==="tasks"?(isPh()?myPend:reviewN):k==="training"?trainingCount():0,over=false,extra=over?vs.slice(4):[],moreOn=extra.some(v=>v[0]===cur),moreN=extra.reduce((n,v)=>n+cnt(v[0]),0);
-    return vs.map(([k,l],i)=>{const c=cnt(k);return`<a href="#${k}" class="${cur===k?"on":""}${over&&i>=4?" nav-x":""}">${ICON[k]}<span>${l}</span>${c?`<span class="count">${c}</span>`:""}</a>`}).join("")+(over?`<a href="#" class="nav-more${moreOn?" on":""}" data-act="more">${I('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>')}<span>More</span>${moreN?`<span class="count">${moreN}</span>`:""}</a>`:"")})()}</nav>
+    return vs.map(([k,l],i)=>{const c=cnt(k);return`<a href="#${k}" class="${cur===k?"on":""}${over&&i>=4?" nav-x":""}" style="--c:${NAVC[k]||"#34c1ef"}"><i class="ni">${ICON[k]}</i><span class="nl">${l}</span>${c?`<span class="count">${c}</span>`:""}</a>`}).join("")+(over?`<a href="#" class="nav-more${moreOn?" on":""}" data-act="more">${I('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>')}<span>More</span>${moreN?`<span class="count">${moreN}</span>`:""}</a>`:"")})()}</nav>
   <img src="${WORD}" alt="United Pharmacy" class="wordmark"></aside>
   <main><div class="mbrand"><img src="${LOGO}" alt=""><div><b>Task Leaders</b><small>Jazan</small></div></div><div class="wrap">${V[cur]()}</div></main></div>`;
   navIntoView();
